@@ -265,7 +265,6 @@
     {{-- preloader end --}}
 
     <div class="min-h-screen xl:flex">
-        @include('layouts.backdrop')
         @include('layouts.sidebar')
 
         <div class="flex-1 transition-all duration-300 ease-in-out"
@@ -282,6 +281,69 @@
             </div>
         </div>
 
+    </div>
+
+    <!-- Global Confirmation Modal -->
+    <div x-data="{ show: false, title: '', message: '', onConfirm: null, type: 'warning' }"
+         @open-confirm.window="show = true; title = $event.detail.title; message = $event.detail.message; onConfirm = $event.detail.onConfirm; type = $event.detail.type || 'warning'"
+         @close-confirm.window="show = false"
+         @keydown.escape.window="show = false">
+
+        <div x-show="show" x-transition:enter="ease-out duration-200" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100"
+             class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm"
+             @click="show = false">
+            <div x-show="show" x-transition:enter="ease-out duration-200" x-transition:enter-start="opacity-0 scale-95" x-transition:enter-end="opacity-100 scale-100"
+                 class="w-full max-w-md bg-white dark:bg-gray-800 rounded-2xl shadow-2xl overflow-hidden"
+                 @click.stop>
+                <!-- Icon -->
+                <div class="px-6 pt-8 pb-4 text-center">
+                    <template x-if="type === 'danger'">
+                        <div class="w-16 h-16 mx-auto bg-red-100 dark:bg-red-900/30 rounded-full flex items-center justify-center">
+                            <svg class="w-8 h-8 text-red-600 dark:text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
+                            </svg>
+                        </div>
+                    </template>
+                    <template x-if="type === 'warning'">
+                        <div class="w-16 h-16 mx-auto bg-amber-100 dark:bg-amber-900/30 rounded-full flex items-center justify-center">
+                            <svg class="w-8 h-8 text-amber-600 dark:text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                            </svg>
+                        </div>
+                    </template>
+                    <template x-if="type === 'success'">
+                        <div class="w-16 h-16 mx-auto bg-green-100 dark:bg-green-900/30 rounded-full flex items-center justify-center">
+                            <svg class="w-8 h-8 text-green-600 dark:text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                            </svg>
+                        </div>
+                    </template>
+                </div>
+
+                <!-- Content -->
+                <div class="px-6 pb-6 text-center">
+                    <h3 class="text-lg font-bold text-gray-900 dark:text-white" x-text="title"></h3>
+                    <p class="text-gray-600 dark:text-gray-400 mt-2" x-text="message"></p>
+                </div>
+
+                <!-- Actions -->
+                <div class="px-6 pb-6 flex gap-3">
+                    <button @click="show = false"
+                            class="flex-1 px-4 py-2.5 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-xl hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors font-medium">
+                        Batal
+                    </button>
+                    <button @click="show = false; if(onConfirm) onConfirm()"
+                            class="flex-1 px-4 py-2.5 rounded-xl text-white font-medium shadow-lg transition-all"
+                            :class="{
+                                'bg-red-500 hover:bg-red-600': type === 'danger',
+                                'bg-amber-500 hover:bg-amber-600': type === 'warning',
+                                'bg-green-500 hover:bg-green-600': type === 'success'
+                            }">
+                        Ya, Lanjutkan
+                    </button>
+                </div>
+            </div>
+        </div>
     </div>
 
 </body>

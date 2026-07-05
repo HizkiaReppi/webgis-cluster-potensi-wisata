@@ -241,7 +241,7 @@
                             <svg class="w-5 h-5 text-[#2E7D32] flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path>
                             </svg>
-                            <a href="mailto:info@potensitomohon.id" class="hover:text-[#2E7D32] transition-colors">info@potensitomohon.id</a>
+                            <a href="mailto:info@gita.tomohon.go.id" class="hover:text-[#2E7D32] transition-colors">info@gita.tomohon.go.id</a>
                         </li>
                         <li class="flex items-center gap-3">
                             <svg class="w-5 h-5 text-[#2E7D32] flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
@@ -260,8 +260,8 @@
                         &copy; {{ date('Y') }} GITA. Empowering Tourism Investment Through Geospatial Intelligence.
                     </p>
                     <div class="flex items-center gap-6 text-sm">
-                        <a href="#" class="text-[#9CA3AF] hover:text-[#2E7D32] transition-colors">Kebijakan Privasi</a>
-                        <a href="#" class="text-[#9CA3AF] hover:text-[#2E7D32] transition-colors">Syarat & Ketentuan</a>
+                        <a href="{{ route('privacy-policy') }}" class="text-[#9CA3AF] hover:text-[#2E7D32] transition-colors">Kebijakan Privasi</a>
+                        <a href="{{ route('terms-of-service') }}" class="text-[#9CA3AF] hover:text-[#2E7D32] transition-colors">Syarat & Ketentuan</a>
                     </div>
                 </div>
             </div>
