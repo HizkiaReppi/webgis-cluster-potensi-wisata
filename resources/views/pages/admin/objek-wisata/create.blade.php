@@ -17,8 +17,8 @@
                             required>
                         <option value="">Pilih Kelurahan</option>
                         @foreach($kelurahans as $kelurahan)
-                            <option value="{{ $kelurahan->id }}" {{ old('kelurahan_id') == $kelurahan->id ? 'selected' : '' }}>
-                                {{ $kelurahan->nama }}
+                            <option value="{{ $kelurahan['id'] }}" {{ old('kelurahan_id') == $kelurahan['id'] ? 'selected' : '' }}>
+                                {{ $kelurahan['nama'] }}
                             </option>
                         @endforeach
                     </select>
