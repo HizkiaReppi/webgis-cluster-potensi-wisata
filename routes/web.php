@@ -10,6 +10,7 @@ use App\Http\Controllers\Api\WebGISApiController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\KMeansController;
 use App\Http\Controllers\LaporanController;
+use App\Http\Controllers\PublicController;
 use App\Http\Controllers\WebGISController;
 use Illuminate\Support\Facades\Route;
 
@@ -19,8 +20,14 @@ use Illuminate\Support\Facades\Route;
 |--------------------------------------------------------------------------
 */
 
-// Landing / Home
-Route::get('/', fn () => redirect()->route('dashboard'));
+// Landing / Home - Public Landing Page
+Route::get('/', [PublicController::class, 'home'])->name('home');
+
+// About Page
+Route::get('/about', [PublicController::class, 'about'])->name('about');
+
+// Contact Page
+Route::get('/contact', [PublicController::class, 'contact'])->name('contact');
 
 // WebGIS - Public access
 Route::get('/webgis', [WebGISController::class, 'index'])->name('webgis');
@@ -36,6 +43,24 @@ Route::prefix('api/webgis')->group(function () {
 
 // Clustering Results - Public API for DataTables
 Route::get('/clustering/results', [KMeansController::class, 'results'])->name('clustering.results');
+
+/*
+|--------------------------------------------------------------------------
+| Authentication Routes (Custom Views)
+|--------------------------------------------------------------------------
+*/
+
+Route::middleware('guest')->group(function () {
+    // Login
+    Route::get('/login', fn () => view('auth.login'))->name('login');
+
+    // Forgot Password
+    Route::get('/forgot-password', fn () => view('auth.forgot-password'))->name('password.request');
+
+    // Reset Password
+    Route::get('/reset-password/{token}', fn ($token) => view('auth.reset-password', ['request' => app('request')->merge(['token' => $token])]))
+        ->name('password.reset');
+});
 
 /*
 |--------------------------------------------------------------------------

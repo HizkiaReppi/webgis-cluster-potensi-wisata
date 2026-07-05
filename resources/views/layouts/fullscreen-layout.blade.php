@@ -1,18 +1,78 @@
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="h-full">
+<html lang="id" class="h-full">
 
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
+    <meta name="theme-color" content="#2E7D32">
+    <meta name="robots" content="index, follow">
 
-    <title>{{ $pageTitle ?? 'WebGIS' }} | POTENSI TOMOHON</title>
+    <!-- Favicon & App Icons -->
+    <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('images/logo.png') }}">
+    <link rel="icon" type="image/png" sizes="16x16" href="{{ asset('images/logo.png') }}">
+    <link rel="apple-touch-icon" sizes="180x180" href="{{ asset('images/logo.png') }}">
+
+    <!-- SEO Meta Tags (overridden by page sections) -->
+    @section('head')
+        <title>{{ $pageTitle ?? 'GITA - Geographic Investment Tourism Analytics' }}</title>
+        <meta name="title" content="{{ $pageTitle ?? 'GITA - Geographic Investment Tourism Analytics' }}">
+        <meta name="description" content="GITA - Geographic Investment Tourism Analytics. Platform WebGIS untuk analisis potensi investasi pariwisata Kota Tomohon menggunakan K-Means Clustering.">
+        <meta name="keywords" content="GITA, WebGIS, investasi pariwisata, K-Means Clustering, Kota Tomohon, Sulawesi Utara, GIS">
+        <meta name="author" content="GITA - Geographic Investment Tourism Analytics">
+        <meta name="language" content="Indonesian">
+
+        <!-- Open Graph -->
+        <meta property="og:type" content="website">
+        <meta property="og:url" content="{{ url()->current() }}">
+        <meta property="og:title" content="{{ $pageTitle ?? 'GITA - Geographic Investment Tourism Analytics' }}">
+        <meta property="og:description" content="Platform WebGIS untuk analisis potensi investasi pariwisata Kota Tomohon menggunakan K-Means Clustering.">
+        <meta property="og:site_name" content="GITA">
+        <meta property="og:locale" content="id_ID">
+        <meta property="og:image" content="{{ asset('images/logo.png') }}">
+        <meta property="og:image:width" content="1200">
+        <meta property="og:image:height" content="630">
+
+        <!-- Twitter -->
+        <meta name="twitter:card" content="summary_large_image">
+        <meta name="twitter:url" content="{{ url()->current() }}">
+        <meta name="twitter:title" content="{{ $pageTitle ?? 'GITA - Geographic Investment Tourism Analytics' }}">
+        <meta name="twitter:description" content="Platform WebGIS untuk analisis potensi investasi pariwisata Kota Tomohon menggunakan K-Means Clustering.">
+        <meta name="twitter:image" content="{{ asset('images/logo.png') }}">
+
+        <!-- Additional -->
+        <meta name="format-detection" content="telephone=no">
+        <meta name="mobile-web-app-capable" content="yes">
+        <meta name="apple-mobile-web-app-capable" content="yes">
+        <meta name="apple-mobile-web-app-status-bar-style" content="default">
+        <meta name="apple-mobile-web-app-title" content="GITA">
+        <meta name="application-name" content="GITA">
+        <meta name="msapplication-TileColor" content="#2E7D32">
+
+        <!-- Schema.org Structured Data -->
+        <script type="application/ld+json">
+        {
+            "@context": "https://schema.org",
+            "@type": "WebApplication",
+            "name": "GITA WebGIS",
+            "description": "Interactive WebGIS platform for tourism investment analysis in Tomohon City using K-Means Clustering.",
+            "url": "{{ url('/') }}",
+            "applicationCategory": "BusinessApplication",
+            "operatingSystem": "Web Browser",
+            "offers": {
+                "@type": "Offer",
+                "price": "0",
+                "priceCurrency": "IDR"
+            }
+        }
+        </script>
+    @show
 
     <!-- Scripts -->
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 
-    <!-- Alpine.js -->
-    {{-- <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script> --}}
+    <!-- Additional head content -->
+    @stack('head')
 
     <!-- Theme Store -->
     <script>
@@ -45,20 +105,17 @@
             });
 
             Alpine.store('sidebar', {
-                // Initialize based on screen size
-                isExpanded: window.innerWidth >= 1280, // true for desktop, false for mobile
+                isExpanded: window.innerWidth >= 1280,
                 isMobileOpen: false,
                 isHovered: false,
 
                 toggleExpanded() {
                     this.isExpanded = !this.isExpanded;
-                    // When toggling desktop sidebar, ensure mobile menu is closed
                     this.isMobileOpen = false;
                 },
 
                 toggleMobileOpen() {
                     this.isMobileOpen = !this.isMobileOpen;
-                    // Don't modify isExpanded when toggling mobile menu
                 },
 
                 setMobileOpen(val) {
@@ -66,7 +123,6 @@
                 },
 
                 setHovered(val) {
-                    // Only allow hover effects on desktop when sidebar is collapsed
                     if (window.innerWidth >= 1280 && !this.isExpanded) {
                         this.isHovered = val;
                     }

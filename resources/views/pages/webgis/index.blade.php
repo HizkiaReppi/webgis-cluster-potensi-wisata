@@ -1,8 +1,20 @@
 @extends('layouts.fullscreen-layout')
 
 @php
-    View::share('pageTitle', 'WebGIS Peta Potensi');
+    View::share('pageTitle', 'WebGIS - GITA Geographic Investment Tourism Analytics');
 @endphp
+
+@section('head')
+    <x-seo.head
+        title="WebGIS - Peta Investasi Pariwisata Kota Tomohon"
+        description="Jelajahi peta interaktif potensi investasi pariwisata Kota Tomohon. Visualisasi clustering K-Means untuk identifikasi kawasan strategis berdasarkan NJOP, objek wisata, fasilitas, dan aksesibilitas."
+        keywords="WebGIS Tomohon, peta investasi pariwisata, clustering K-Means, visualisasi geospasial, potensi wisata Tomohon, GIS pariwisata, peta interaktif Sulawesi Utara"
+        :og-image="asset('images/logo.png')"
+        og-type="website"
+        twitter-card="summary_large_image"
+    />
+    <x-seo.schema />
+@endsection
 
 @section('content')
     <div x-data="webgisMap()" x-init="initMap()" class="relative h-screen w-full overflow-hidden">
@@ -23,9 +35,12 @@
              x-transition:leave="transition ease-in duration-150" x-transition:leave-start="translate-x-0" x-transition:leave-end="-translate-x-full"
              class="absolute top-4 left-4 z-[1000] bg-white dark:bg-gray-800 rounded-lg shadow-lg p-4 w-64 max-h-[calc(100vh-120px)] overflow-y-auto">
 
-            <div class="flex items-center justify-between mb-4">
-                <h3 class="font-semibold text-gray-800 dark:text-white">Layer Peta</h3>
-                <button @click="panelOpen = false" class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300">
+            <div class="flex items-center justify-between mb-4 pb-3 border-b border-[#E5E7EB]">
+                <div class="flex items-center gap-2">
+                    <img src="/images/logo.png" alt="GITA" class="h-6 w-6 object-contain">
+                    <h3 class="font-semibold text-[#111827]">Layer Peta</h3>
+                </div>
+                <button @click="panelOpen = false" class="text-[#9CA3AF] hover:text-[#4B5563] transition-colors">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
                     </svg>
@@ -99,10 +114,17 @@
 
         <!-- Info Panel (shown on feature click) -->
         <div x-show="selectedFeature" x-transition
-             class="absolute top-4 right-4 z-[1000] bg-white dark:bg-gray-800 rounded-lg shadow-lg p-4 w-80 max-h-[calc(100vh-120px)] overflow-y-auto">
+             class="absolute top-4 right-4 z-[1000] bg-white rounded-xl shadow-xl border border-[#E5E7EB] p-4 w-80 max-h-[calc(100vh-120px)] overflow-y-auto">
             <div class="flex justify-between items-start mb-3">
-                <h3 class="font-semibold text-gray-800 dark:text-white" x-text="selectedFeature?.nama || ''"></h3>
-                <button @click="selectedFeature = null" class="text-gray-400 hover:text-gray-600">
+                <div class="flex items-center gap-2">
+                    <div class="w-8 h-8 bg-[#E8F5E9] rounded-lg flex items-center justify-center">
+                        <svg class="w-4 h-4 text-[#2E7D32]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path>
+                        </svg>
+                    </div>
+                    <h3 class="font-semibold text-[#111827]" x-text="selectedFeature?.nama || ''"></h3>
+                </div>
+                <button @click="selectedFeature = null" class="text-[#9CA3AF] hover:text-[#4B5563] transition-colors">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
                     </svg>
@@ -111,48 +133,79 @@
 
             <template x-if="selectedFeature">
                 <div class="space-y-3 text-sm">
-                    <div class="flex justify-between">
-                        <span class="text-gray-500">Kecamatan:</span>
-                        <span class="font-medium" x-text="selectedFeature.kecamatan"></span>
+                    <div class="flex justify-between py-2 px-3 bg-[#F8FAFC] rounded-lg">
+                        <span class="text-[#4B5563]">Kecamatan:</span>
+                        <span class="font-semibold text-[#111827]" x-text="selectedFeature.kecamatan"></span>
                     </div>
                     <template x-if="selectedFeature.potensi">
-                        <div class="flex justify-between">
-                            <span class="text-gray-500">Potensi:</span>
-                            <span class="font-medium px-2 py-0.5 rounded text-xs"
+                        <div class="flex justify-between py-2 px-3 rounded-lg"
+                             :class="{
+                                 'bg-[#FFEBEE]': selectedFeature.potensi === 'tinggi',
+                                 'bg-[#FFF8E1]': selectedFeature.potensi === 'sedang',
+                                 'bg-[#E8F5E9]': selectedFeature.potensi === 'rendah'
+                             }">
+                            <span class="text-[#4B5563]">Potensi:</span>
+                            <span class="font-semibold text-sm"
                                   :class="{
-                                      'bg-red-100 text-red-700': selectedFeature.potensi === 'tinggi',
-                                      'bg-yellow-100 text-yellow-700': selectedFeature.potensi === 'sedang',
-                                      'bg-green-100 text-green-700': selectedFeature.potensi === 'rendah'
+                                      'text-[#E53935]': selectedFeature.potensi === 'tinggi',
+                                      'text-[#F9A825]': selectedFeature.potensi === 'sedang',
+                                      'text-[#2E7D32]': selectedFeature.potensi === 'rendah'
                                   }"
                                   x-text="selectedFeature.potensi_label"></span>
                         </div>
                     </template>
 
-                    <div class="border-t border-gray-100 dark:border-gray-700 pt-3 mt-3">
-                        <h4 class="font-medium text-gray-700 dark:text-gray-300 mb-2">Data Pendukung</h4>
+                    <div class="border-t border-[#E5E7EB] pt-3 mt-3 space-y-2">
+                        <h4 class="font-medium text-[#111827] mb-2 flex items-center gap-2">
+                            <svg class="w-4 h-4 text-[#1565C0]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+                            </svg>
+                            Data Pendukung
+                        </h4>
 
-                        <div class="flex justify-between">
-                            <span class="text-gray-500">NJOP:</span>
-                            <span class="font-medium" x-text="selectedFeature.njop ? 'Rp ' + Number(selectedFeature.njop).toLocaleString('id-ID') : '-'"></span>
+                        <div class="flex justify-between text-sm">
+                            <span class="text-[#4B5563]">NJOP:</span>
+                            <span class="font-medium text-[#111827]" x-text="selectedFeature.njop ? 'Rp ' + Number(selectedFeature.njop).toLocaleString('id-ID') : '-'"></span>
                         </div>
 
-                        <div class="flex justify-between mt-2">
-                            <span class="text-gray-500">Objek Wisata:</span>
-                            <span class="font-medium" x-text="selectedFeature.wisata_count ?? '-'"></span>
+                        <div class="flex justify-between text-sm">
+                            <span class="text-[#4B5563]">Objek Wisata:</span>
+                            <span class="font-medium text-[#111827]" x-text="selectedFeature.wisata_count ?? '-'"></span>
                         </div>
 
-                        <div class="flex justify-between mt-2">
-                            <span class="text-gray-500">Fasilitas:</span>
-                            <span class="font-medium" x-text="selectedFeature.fasilitas_count ?? '-'"></span>
+                        <div class="flex justify-between text-sm">
+                            <span class="text-[#4B5563]">Fasilitas:</span>
+                            <span class="font-medium text-[#111827]" x-text="selectedFeature.fasilitas_count ?? '-'"></span>
                         </div>
 
-                        <div class="flex justify-between mt-2">
-                            <span class="text-gray-500">Panjang Jalan:</span>
-                            <span class="font-medium" x-text="selectedFeature.panjang_jalan ? selectedFeature.panjang_jalan + ' km' : '-'"></span>
+                        <div class="flex justify-between text-sm">
+                            <span class="text-[#4B5563]">Panjang Jalan:</span>
+                            <span class="font-medium text-[#111827]" x-text="selectedFeature.panjang_jalan ? selectedFeature.panjang_jalan + ' km' : '-'"></span>
                         </div>
                     </div>
                 </div>
             </template>
+        </div>
+
+        <!-- Back Button -->
+        <div class="absolute bottom-4 left-4 z-[1000]">
+            @auth
+                <a href="{{ route('dashboard') }}"
+                   class="inline-flex items-center gap-2 px-4 py-2 bg-[#2E7D32] hover:bg-[#1B5E20] text-white text-sm font-semibold rounded-xl shadow-lg transition-all hover:scale-105 hover:shadow-xl">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path>
+                    </svg>
+                    Dashboard
+                </a>
+            @else
+                <a href="{{ route('home') }}"
+                   class="inline-flex items-center gap-2 px-4 py-2 bg-white hover:bg-[#F8FAFC] text-[#111827] text-sm font-semibold rounded-xl shadow-lg transition-all hover:scale-105 hover:shadow-xl border border-[#E5E7EB]">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path>
+                    </svg>
+                    Beranda
+                </a>
+            @endauth
         </div>
 
         <!-- Zoom Controls -->

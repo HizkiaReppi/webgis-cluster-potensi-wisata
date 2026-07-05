@@ -1,12 +1,19 @@
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="h-full">
+<html lang="id" class="h-full">
 
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="theme-color" content="#2E7D32">
 
-    <title>{{ $pageTitle ?? 'Dashboard' }} | POTENSI TOMOHON</title>
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('images/logo.png') }}">
+
+    <title>{{ $pageTitle ?? 'Dashboard' }} | GITA Admin</title>
+    <meta name="title" content="{{ $pageTitle ?? 'Dashboard' }} | GITA Admin">
+    <meta name="description" content="Dashboard Admin GITA - Geographic Investment Tourism Analytics untuk mengelola data potensi investasi pariwisata Kota Tomohon.">
 
     <!-- DataTables CSS -->
     <link rel="stylesheet" href="https://cdn.datatables.net/1.13.7/css/jquery.dataTables.min.css">
