@@ -4,7 +4,7 @@
     View::share('pageTitle', 'WebGIS - GITA Geographic Investment Tourism Analytics');
 @endphp
 
-@section('head')
+@section('seo')
     <x-seo.head
         title="WebGIS - Peta Investasi Pariwisata Kota Tomohon"
         description="Jelajahi peta interaktif potensi investasi pariwisata Kota Tomohon. Visualisasi clustering K-Means untuk identifikasi kawasan strategis berdasarkan NJOP, objek wisata, fasilitas, dan aksesibilitas."

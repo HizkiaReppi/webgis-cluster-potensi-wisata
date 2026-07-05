@@ -52,8 +52,19 @@
                         Isi formulir di bawah ini dan kami akan segera menghubungi Anda.
                     </p>
 
-                    <form action="#" method="POST" class="space-y-6">
+                    <form action="{{ route('contact.submit') }}" method="POST" class="space-y-6">
                         @csrf
+
+                        @if(session('success'))
+                            <div class="p-4 mb-6 bg-green-50 border border-green-200 rounded-xl">
+                                <div class="flex items-center gap-3">
+                                    <svg class="w-5 h-5 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                                    </svg>
+                                    <p class="text-sm text-green-700">{{ session('success') }}</p>
+                                </div>
+                            </div>
+                        @endif
 
                         <!-- Name -->
                         <div>
@@ -156,7 +167,7 @@
                             <div>
                                 <h3 class="font-semibold text-[#111827] mb-1">Email</h3>
                                 <p class="text-[#4B5563] text-sm">
-                                    info@potensitomohon.id<br>
+                                    info@gita.tomohon.go.id<br>
                                     pemkot@tomohon.go.id
                                 </p>
                             </div>
