@@ -1,2 +1,20 @@
+# GITA - Geographic Investment Tourism Analytics
+# robots.txt
+
 User-agent: *
-Disallow:
+Allow: /
+Allow: /about
+Allow: /contact
+Allow: /webgis
+
+Disallow: /admin/
+Disallow: /dashboard/
+Disallow: /login
+Disallow: /register
+Disallow: /api/
+
+# Sitemap
+Sitemap: https://potensitomohon.id/sitemap.xml
+
+# Crawl-delay
+Crawl-delay: 1
