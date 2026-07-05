@@ -13,8 +13,11 @@ class ObjekWisataExport implements FromCollection, WithHeadings, WithStyles
     public function collection()
     {
         return ObjekWisata::with('kelurahan.kecamatan')
-            ->orderBy('kelurahan.kecamatan_id')
-            ->orderBy('nama')
+            ->join('kelurahans', 'objek_wisatas.kelurahan_id', '=', 'kelurahans.id')
+            ->join('kecamatans', 'kelurahans.kecamatan_id', '=', 'kecamatans.id')
+            ->orderBy('kecamatans.nama')
+            ->orderBy('objek_wisatas.nama')
+            ->select('objek_wisatas.*')
             ->get()
             ->map(fn (ObjekWisata $ow) => [
                 'Nama' => $ow->nama,

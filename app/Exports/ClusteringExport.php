@@ -12,9 +12,12 @@ class ClusteringExport implements FromCollection, WithHeadings, WithStyles
 {
     public function collection()
     {
-        return ClusterResult::with('kelurahan.kecamatan')
-            ->orderBy('kelurahan.kecamatan_id')
-            ->orderBy('kelurahan.nama')
+        return ClusterResult::with(['kelurahan.kecamatan'])
+            ->join('kelurahans', 'cluster_results.kelurahan_id', '=', 'kelurahans.id')
+            ->join('kecamatans', 'kelurahans.kecamatan_id', '=', 'kecamatans.id')
+            ->orderBy('kecamatans.nama')
+            ->orderBy('kelurahans.nama')
+            ->select('cluster_results.*')
             ->get()
             ->map(fn (ClusterResult $cr) => [
                 'Kelurahan' => $cr->kelurahan?->nama,

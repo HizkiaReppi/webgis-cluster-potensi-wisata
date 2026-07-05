@@ -12,9 +12,11 @@ class KelurahanExport implements FromCollection, WithHeadings, WithStyles
 {
     public function collection()
     {
-        return Kelurahan::with('kecamatan')
-            ->orderBy('kecamatan.nama')
-            ->orderBy('nama')
+        return Kelurahan::with(['kecamatan', 'objekWisatas', 'fasilitasPendukungs', 'njops'])
+            ->join('kecamatans', 'kelurahans.kecamatan_id', '=', 'kecamatans.id')
+            ->orderBy('kecamatans.nama')
+            ->orderBy('kelurahans.nama')
+            ->select('kelurahans.*')
             ->get()
             ->map(fn (Kelurahan $k) => [
                 'Kelurahan' => $k->nama,

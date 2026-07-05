@@ -13,8 +13,11 @@ class NjopExport implements FromCollection, WithHeadings, WithStyles
     public function collection()
     {
         return Njop::with('kelurahan.kecamatan')
-            ->orderBy('kelurahan.kecamatan_id')
-            ->orderBy('kelurahan.nama')
+            ->join('kelurahans', 'njops.kelurahan_id', '=', 'kelurahans.id')
+            ->join('kecamatans', 'kelurahans.kecamatan_id', '=', 'kecamatans.id')
+            ->orderBy('kecamatans.nama')
+            ->orderBy('kelurahans.nama')
+            ->select('njops.*')
             ->get()
             ->map(fn (Njop $njop) => [
                 'Kelurahan' => $njop->kelurahan?->nama,

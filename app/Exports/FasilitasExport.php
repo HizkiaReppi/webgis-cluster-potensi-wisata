@@ -13,8 +13,11 @@ class FasilitasExport implements FromCollection, WithHeadings, WithStyles
     public function collection()
     {
         return FasilitasPendukung::with('kelurahan.kecamatan')
-            ->orderBy('jenis')
-            ->orderBy('nama')
+            ->join('kelurahans', 'fasilitas_pendukungs.kelurahan_id', '=', 'kelurahans.id')
+            ->join('kecamatans', 'kelurahans.kecamatan_id', '=', 'kecamatans.id')
+            ->orderBy('kecamatans.nama')
+            ->orderBy('fasilitas_pendukungs.nama')
+            ->select('fasilitas_pendukungs.*')
             ->get()
             ->map(fn (FasilitasPendukung $fp) => [
                 'Nama' => $fp->nama,
