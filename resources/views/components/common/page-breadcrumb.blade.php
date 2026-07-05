@@ -1,5 +1,9 @@
 @props(['pageTitle' => 'Page'])
 
+@php
+    View::share('pageTitle', $pageTitle);
+@endphp
+
 <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
     <h2 class="text-xl font-semibold text-gray-800 dark:text-white/90">
         {{ $pageTitle }}
