@@ -64,14 +64,10 @@
         'xl:justify-center' :
         'justify-start'">
         <a href="/dashboard" class="flex items-center gap-2">
-            <span x-show="$store.sidebar.isExpanded || $store.sidebar.isHovered || $store.sidebar.isMobileOpen"
-                class="text-xl font-bold text-brand-500 whitespace-nowrap">
-                POTENSI TOMOHON
-            </span>
-            <span x-show="!$store.sidebar.isExpanded && !$store.sidebar.isHovered && !$store.sidebar.isMobileOpen"
-                class="text-xl font-bold text-brand-500">
-                PT
-            </span>
+            <img x-show="$store.sidebar.isExpanded || $store.sidebar.isHovered || $store.sidebar.isMobileOpen"
+                src="{{ asset('images/logo.png') }}" alt="GITA Logo" class="w-20">
+            <img x-show="!$store.sidebar.isExpanded && !$store.sidebar.isHovered && !$store.sidebar.isMobileOpen"
+                src="{{ asset('images/logo.png') }}" alt="GITA" class="w-20">
         </a>
     </div>
 
