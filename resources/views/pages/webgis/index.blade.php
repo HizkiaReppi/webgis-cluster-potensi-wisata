@@ -1,14 +1,36 @@
 @extends('layouts.fullscreen-layout')
 
+@php
+    View::share('pageTitle', 'WebGIS Peta Potensi');
+@endphp
+
 @section('content')
     <div x-data="webgisMap()" x-init="initMap()" class="relative h-screen w-full overflow-hidden">
         <!-- Map Container -->
         <div id="map" class="h-full w-full z-0"></div>
 
+        <!-- Layer Control Panel Toggle Button -->
+        <button @click="panelOpen = !panelOpen"
+                class="absolute top-4 left-4 z-[1001] bg-white dark:bg-gray-800 rounded-lg shadow-lg p-2 hover:bg-gray-100 dark:hover:bg-gray-700 transition-all"
+                :class="{ 'left-[17rem]': panelOpen }">
+            <svg class="w-5 h-5 text-gray-600 dark:text-gray-400 transition-transform" :class="{ 'rotate-180': panelOpen }" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+            </svg>
+        </button>
+
         <!-- Layer Control Panel -->
-        <div class="absolute top-4 left-4 z-[1000] bg-white dark:bg-gray-800 rounded-lg shadow-lg p-4 w-64 max-h-[calc(100vh-120px)] overflow-y-auto">
-            <h3 class="font-semibold text-gray-800 dark:text-white mb-2">Layer Peta</h3>
-            <p class="text-xs text-gray-500 dark:text-gray-400 mb-4">OpenStreetMap</p>
+        <div x-show="panelOpen" x-transition:enter="transition ease-out duration-200" x-transition:enter-start="-translate-x-full" x-transition:enter-end="translate-x-0"
+             x-transition:leave="transition ease-in duration-150" x-transition:leave-start="translate-x-0" x-transition:leave-end="-translate-x-full"
+             class="absolute top-4 left-4 z-[1000] bg-white dark:bg-gray-800 rounded-lg shadow-lg p-4 w-64 max-h-[calc(100vh-120px)] overflow-y-auto">
+
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="font-semibold text-gray-800 dark:text-white">Layer Peta</h3>
+                <button @click="panelOpen = false" class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
 
             <!-- Layer Toggles -->
             <div class="space-y-2">
@@ -34,6 +56,12 @@
                     <input type="checkbox" x-model="layers.fasilitas" @change="toggleLayer('fasilitas')" checked
                            class="rounded border-gray-300 text-brand-500 focus:ring-brand-500">
                     <span class="text-sm text-gray-700 dark:text-gray-300">Fasilitas Pendukung</span>
+                </label>
+
+                <label class="flex items-center gap-2 cursor-pointer">
+                    <input type="checkbox" x-model="layers.labels" @change="toggleLabels()" checked
+                           class="rounded border-gray-300 text-brand-500 focus:ring-brand-500">
+                    <span class="text-sm text-gray-700 dark:text-gray-300">Label Nama</span>
                 </label>
             </div>
 
@@ -71,7 +99,7 @@
 
         <!-- Info Panel (shown on feature click) -->
         <div x-show="selectedFeature" x-transition
-             class="absolute top-4 right-4 z-[1000] bg-white dark:bg-gray-800 rounded-lg shadow-lg p-4 w-80">
+             class="absolute top-4 right-4 z-[1000] bg-white dark:bg-gray-800 rounded-lg shadow-lg p-4 w-80 max-h-[calc(100vh-120px)] overflow-y-auto">
             <div class="flex justify-between items-start mb-3">
                 <h3 class="font-semibold text-gray-800 dark:text-white" x-text="selectedFeature?.nama || ''"></h3>
                 <button @click="selectedFeature = null" class="text-gray-400 hover:text-gray-600">
@@ -82,7 +110,7 @@
             </div>
 
             <template x-if="selectedFeature">
-                <div class="space-y-2 text-sm">
+                <div class="space-y-3 text-sm">
                     <div class="flex justify-between">
                         <span class="text-gray-500">Kecamatan:</span>
                         <span class="font-medium" x-text="selectedFeature.kecamatan"></span>
@@ -99,24 +127,30 @@
                                   x-text="selectedFeature.potensi_label"></span>
                         </div>
                     </template>
-                    <template x-if="selectedFeature.njop">
+
+                    <div class="border-t border-gray-100 dark:border-gray-700 pt-3 mt-3">
+                        <h4 class="font-medium text-gray-700 dark:text-gray-300 mb-2">Data Pendukung</h4>
+
                         <div class="flex justify-between">
                             <span class="text-gray-500">NJOP:</span>
-                            <span class="font-medium" x-text="'Rp ' + Number(selectedFeature.njop).toLocaleString('id-ID')"></span>
+                            <span class="font-medium" x-text="selectedFeature.njop ? 'Rp ' + Number(selectedFeature.njop).toLocaleString('id-ID') : '-'"></span>
                         </div>
-                    </template>
-                    <template x-if="selectedFeature.wisata_count !== undefined">
-                        <div class="flex justify-between">
+
+                        <div class="flex justify-between mt-2">
                             <span class="text-gray-500">Objek Wisata:</span>
-                            <span class="font-medium" x-text="selectedFeature.wisata_count"></span>
+                            <span class="font-medium" x-text="selectedFeature.wisata_count ?? '-'"></span>
                         </div>
-                    </template>
-                    <template x-if="selectedFeature.fasilitas_count !== undefined">
-                        <div class="flex justify-between">
+
+                        <div class="flex justify-between mt-2">
                             <span class="text-gray-500">Fasilitas:</span>
-                            <span class="font-medium" x-text="selectedFeature.fasilitas_count"></span>
+                            <span class="font-medium" x-text="selectedFeature.fasilitas_count ?? '-'"></span>
                         </div>
-                    </template>
+
+                        <div class="flex justify-between mt-2">
+                            <span class="text-gray-500">Panjang Jalan:</span>
+                            <span class="font-medium" x-text="selectedFeature.panjang_jalan ? selectedFeature.panjang_jalan + ' km' : '-'"></span>
+                        </div>
+                    </div>
                 </div>
             </template>
         </div>
@@ -135,7 +169,7 @@
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 12H4"></path>
                 </svg>
             </button>
-            <button @click="map?.setView([1.4474, 124.8321], 12)"
+            <button @click="map?.setView([1.34, 124.83], 12)"
                     class="w-10 h-10 bg-white dark:bg-gray-800 rounded-lg shadow-lg flex items-center justify-center hover:bg-gray-100 dark:hover:bg-gray-700" title="Reset View">
                 <svg class="w-5 h-5 text-gray-600 dark:text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4l4 4m0 0l4 4m-4-4v12m-4 0h16"></path>
@@ -149,14 +183,86 @@
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <script>
+        // Mapping dari nama GeoJSON (tanpa spasi) ke nama database (dengan spasi)
+        const geoJsonToDbName = {
+            // TomohonBarat
+            'Taratara': 'Taratara',
+            'TarataraDua': 'Taratara Dua',
+            'TarataraSatu': 'Taratara Satu',
+            'TarataraTiga': 'Taratara Tiga',
+            'WoloanDua': 'Woloan Dua',
+            'WoloanSatu': 'Woloan Satu',
+            'WoloanSatuUtara': 'Woloan Satu Utara',
+            'WoloanTiga': 'Woloan Tiga',
+            // TomohonSelatan
+            'KampungJawa': 'Kampung Jawa',
+            'Lahendong': 'Lahendong',
+            'Lansot': 'Lansot',
+            'Pangolombian': 'Pangolombian',
+            'Pinaras': 'Pinaras',
+            'Tondangow': 'Tondangow',
+            'Tumatangtang': 'Tumatangtang',
+            'TumatangtangSatu': 'Tumatangtang Satu',
+            'Uluindano': 'Uluindano',
+            'Walian': 'Walian',
+            'WalianDua': 'Walian Dua',
+            'WalianSatu': 'Walian Satu',
+            // TomohonTengah
+            'Kamasi': 'Kamasi',
+            'KamasiSatu': 'Kamasi Satu',
+            'Kolongan': 'Kolongan',
+            'KolonganSatu': 'Kolongan Satu',
+            'MataniDua': 'Matani Dua',
+            'MataniSatu': 'Matani Satu',
+            'MataniTiga': 'Matani Tiga',
+            'TaleteDua': 'Talete Dua',
+            'TaleteSatu': 'Talete Satu',
+            // TomohonTimur
+            'Kumelembuai': 'Kumelembuai',
+            'PaslatenDua': 'Paslaten Dua',
+            'PaslatenSatu': 'Paslaten Satu',
+            'Rurukan': 'Rurukan',
+            'RurukanSatu': 'Rurukan Satu',
+            // TomohonUtara
+            'Kakaskasen': 'Kakaskasen',
+            'KakaskasenDua': 'Kakaskasen Dua',
+            'KakaskasenSatu': 'Kakaskasen Satu',
+            'KakaskasenTiga': 'Kakaskasen Tiga',
+            'Kayawu': 'Kayawu',
+            'Kinilow': 'Kinilow',
+            'KinilowSatu': 'Kinilow Satu',
+            'TinoorDua': 'Tinoor Dua',
+            'TinoorSatu': 'Tinoor Satu',
+            'Wailan': 'Wailan',
+        };
+
+        // Mapping nama database ke nama kecamatan dengan spasi
+        const geoJsonKecToDbName = {
+            'TomohonBarat': 'Tomohon Barat',
+            'TomohonSelatan': 'Tomohon Selatan',
+            'TomohonTengah': 'Tomohon Tengah',
+            'TomohonTimur': 'Tomohon Timur',
+            'TomohonUtara': 'Tomohon Utara',
+        };
+
+        function getDbName(geoJsonName) {
+            return geoJsonToDbName[geoJsonName] || geoJsonName;
+        }
+
+        function getDbKecName(geoJsonName) {
+            return geoJsonKecToDbName[geoJsonName] || geoJsonName;
+        }
+
         function webgisMap() {
             return {
                 map: null,
+                panelOpen: true,
                 layers: {
-                    kecamatan: false,
+                    kecamatan: true,
                     kelurahan: true,
                     objekWisata: true,
                     fasilitas: true,
+                    labels: true,
                 },
                 layerGroups: {
                     kecamatan: null,
@@ -164,26 +270,43 @@
                     objekWisata: null,
                     fasilitas: null,
                 },
+                labelLayers: {
+                    kecamatan: null,
+                    kelurahan: null,
+                },
                 selectedFeature: null,
+                featureDetails: @json($featureDetails ?? []),
+
+                tomohonBounds: [
+                    [1.15, 124.65],
+                    [1.50, 124.98],
+                ],
 
                 initMap() {
-                    // Initialize map centered on Kota Tomohon
-                    this.map = L.map('map').setView([1.4474, 124.8321], 12);
+                    this.map = L.map('map', {
+                        center: [1.34, 124.83],
+                        zoom: 12,
+                        minZoom: 10,
+                        maxZoom: 17,
+                        maxBounds: this.tomohonBounds,
+                        maxBoundsViscosity: 0.5,
+                    });
 
-                    // Default tile layer (OpenStreetMap - free)
-                    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-                        attribution: '© OpenStreetMap contributors',
+                    const grayscaleTiles = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                        attribution: '© OpenStreetMap',
                         maxZoom: 18,
-                    }).addTo(this.map);
+                    });
+                    grayscaleTiles.addTo(this.map);
 
-                    // Initialize layer groups
-                    this.layerGroups.kecamatan = L.layerGroup();
+                    this.layerGroups.kecamatan = L.layerGroup().addTo(this.map);
                     this.layerGroups.kelurahan = L.layerGroup().addTo(this.map);
                     this.layerGroups.objekWisata = L.layerGroup().addTo(this.map);
                     this.layerGroups.fasilitas = L.layerGroup().addTo(this.map);
 
-                    // Load data
-                    this.loadKelurahanLayer();
+                    this.labelLayers.kecamatan = L.layerGroup();
+                    this.labelLayers.kelurahan = L.layerGroup();
+
+                    this.loadGeoJsonLayers();
                     this.loadObjekWisataMarkers();
                     this.loadFasilitasMarkers();
                 },
@@ -197,36 +320,202 @@
                     } else {
                         this.map.removeLayer(layer);
                     }
+
+                    if (layerName === 'kecamatan' && this.labelLayers.kecamatan) {
+                        if (this.layers[layerName] && this.layers.labels) {
+                            this.labelLayers.kecamatan.addTo(this.map);
+                        } else {
+                            this.map.removeLayer(this.labelLayers.kecamatan);
+                        }
+                    }
+                    if (layerName === 'kelurahan' && this.labelLayers.kelurahan) {
+                        if (this.layers[layerName] && this.layers.labels) {
+                            this.labelLayers.kelurahan.addTo(this.map);
+                        } else {
+                            this.map.removeLayer(this.labelLayers.kelurahan);
+                        }
+                    }
                 },
 
-                async loadKelurahanLayer() {
-                    try {
-                        const response = await fetch('/api/webgis/kelurahans');
-                        const data = await response.json();
-
-                        if (data.type === 'FeatureCollection') {
-                            data.features.forEach(feature => {
-                                if (feature.geometry) {
-                                    const color = feature.properties.color || '#6b7280';
-
-                                    L.geoJSON(feature.geometry, {
-                                        style: {
-                                            fillColor: color,
-                                            fillOpacity: 0.3,
-                                            color: color,
-                                            weight: 2,
-                                        },
-                                        onEachFeature: (feature, layer) => {
-                                            layer.on('click', () => {
-                                                this.selectedFeature = feature.properties;
-                                            });
-                                        }
-                                    }).addTo(this.layerGroups.kelurahan);
-                                }
-                            });
+                toggleLabels() {
+                    ['kecamatan', 'kelurahan'].forEach(type => {
+                        const labelLayer = this.labelLayers[type];
+                        const polygonLayer = this.layerGroups[type];
+                        if (labelLayer && polygonLayer) {
+                            if (this.layers.labels && this.layers[type]) {
+                                labelLayer.addTo(this.map);
+                            } else {
+                                this.map.removeLayer(labelLayer);
+                            }
                         }
+                    });
+                },
+
+                getCentroid(coords) {
+                    const allPoints = [];
+                    const extractPoints = (arr) => {
+                        for (const item of arr) {
+                            if (Array.isArray(item)) {
+                                if (typeof item[0] === 'number') {
+                                    allPoints.push(item);
+                                } else {
+                                    extractPoints(item);
+                                }
+                            }
+                        }
+                    };
+                    extractPoints(coords);
+
+                    if (allPoints.length === 0) return [0, 0];
+
+                    const sumLon = allPoints.reduce((sum, p) => sum + p[0], 0);
+                    const sumLat = allPoints.reduce((sum, p) => sum + p[1], 0);
+                    return [sumLat / allPoints.length, sumLon / allPoints.length];
+                },
+
+                getFeatureDetails(dbNama) {
+                    return this.featureDetails.find(f => f.kelurahan === dbNama) || null;
+                },
+
+                async loadGeoJsonLayers() {
+                    const clusterResults = @json($clusterResults ?? []);
+
+                    const clusterColors = {
+                        'tinggi': '#ef4444',
+                        'sedang': '#eab308',
+                        'rendah': '#22c55e',
+                        'default': '#9ca3af',
+                    };
+
+                    const kecColors = {
+                        'TomohonBarat': '#7c3aed',
+                        'TomohonSelatan': '#0891b2',
+                        'TomohonTengah': '#ea580c',
+                        'TomohonTimur': '#16a34a',
+                        'TomohonUtara': '#dc2626',
+                    };
+
+                    try {
+                        const kecResponse = await fetch('/storage/gis/tomohon_kecamatan.geojson');
+                        const kecData = await kecResponse.json();
+
+                        L.geoJSON(kecData, {
+                            style: (feature) => {
+                                const kecName = feature.properties.NAME_3;
+                                const dbKecName = getDbKecName(kecName);
+                                return {
+                                    fillColor: kecColors[kecName] || '#6b7280',
+                                    fillOpacity: 0.05,
+                                    color: kecColors[kecName] || '#6b7280',
+                                    weight: 4,
+                                    opacity: 0.9,
+                                };
+                            },
+                            onEachFeature: (feature, layer) => {
+                                const kecName = feature.properties.NAME_3;
+                                const dbKecName = getDbKecName(kecName);
+                                layer.bindPopup(`<strong>Kecamatan ${dbKecName}</strong>`);
+
+                                const centroid = this.getCentroid(feature.geometry.coordinates);
+                                const labelIcon = L.divIcon({
+                                    html: `<div class="font-bold text-sm px-2 py-0.5 rounded shadow-sm text-white" style="background: ${kecColors[kecName] || '#6b7280'}; text-shadow: 0 1px 2px rgba(0,0,0,0.3);">${dbKecName}</div>`,
+                                    className: '',
+                                    iconSize: [0, 0],
+                                });
+                                const label = L.marker([centroid[0], centroid[1]], { icon: labelIcon });
+                                label.addTo(this.labelLayers.kecamatan);
+                            }
+                        }).addTo(this.layerGroups.kecamatan);
+
+                        const kelResponse = await fetch('/storage/gis/tomohon_kelurahan.geojson');
+                        const kelData = await kelResponse.json();
+
+                        L.geoJSON(kelData, {
+                            style: (feature) => {
+                                const nama = feature.properties.NAME_4;
+                                const dbNama = getDbName(nama);
+                                const cluster = clusterResults.find(c => c.kelurahan === dbNama);
+
+                                let fillColor = clusterColors.default;
+                                let strokeColor = '#6b7280';
+
+                                if (cluster) {
+                                    if (cluster.potensi === 'tinggi') {
+                                        fillColor = clusterColors.tinggi;
+                                        strokeColor = clusterColors.tinggi;
+                                    } else if (cluster.potensi === 'sedang') {
+                                        fillColor = clusterColors.sedang;
+                                        strokeColor = clusterColors.sedang;
+                                    } else if (cluster.potensi === 'rendah') {
+                                        fillColor = clusterColors.rendah;
+                                        strokeColor = clusterColors.rendah;
+                                    }
+                                }
+
+                                return {
+                                    fillColor: fillColor,
+                                    fillOpacity: 0.4,
+                                    color: strokeColor,
+                                    weight: 1.5,
+                                    opacity: 0.85,
+                                };
+                            },
+                            onEachFeature: (feature, layer) => {
+                                const nama = feature.properties.NAME_4;
+                                const dbNama = getDbName(nama);
+                                const kecName = feature.properties.NAME_3;
+                                const dbKecName = getDbKecName(kecName);
+                                const cluster = clusterResults.find(c => c.kelurahan === dbNama);
+                                const details = this.getFeatureDetails(dbNama);
+
+                                let popupContent = `<strong>${dbNama}</strong><br>`;
+                                popupContent += `<small>Kecamatan: ${dbKecName}</small>`;
+
+                                if (cluster) {
+                                    const badgeColor = cluster.potensi === 'tinggi' ? 'bg-red-100 text-red-700' :
+                                                       cluster.potensi === 'sedang' ? 'bg-yellow-100 text-yellow-700' :
+                                                       'bg-green-100 text-green-700';
+                                    popupContent += `<br><span class="px-2 py-0.5 rounded text-xs ${badgeColor}">Potensi ${cluster.potensi}</span>`;
+                                }
+
+                                layer.bindPopup(popupContent);
+
+                                layer.on('click', () => {
+                                    this.selectedFeature = {
+                                        nama: dbNama,
+                                        kecamatan: dbKecName,
+                                        potensi: cluster?.potensi,
+                                        potensi_label: cluster ? `Potensi ${cluster.potensi.charAt(0).toUpperCase() + cluster.potensi.slice(1)}` : null,
+                                        njop: details?.njop || null,
+                                        wisata_count: details?.wisata_count ?? null,
+                                        fasilitas_count: details?.fasilitas_count ?? null,
+                                        panjang_jalan: details?.panjang_jalan ?? null,
+                                    };
+                                });
+
+                                const centroid = this.getCentroid(feature.geometry.coordinates);
+                                let labelBgColor = clusterColors.default;
+                                if (cluster) {
+                                    labelBgColor = clusterColors[cluster.potensi] || clusterColors.default;
+                                }
+
+                                const labelIcon = L.divIcon({
+                                    html: `<div class="text-xs font-medium px-1 py-0.5 rounded shadow-sm text-white" style="background: ${labelBgColor}; font-size: 10px; text-shadow: 0 1px 2px rgba(0,0,0,0.3);">${dbNama}</div>`,
+                                    className: '',
+                                    iconSize: [0, 0],
+                                });
+                                const label = L.marker([centroid[0], centroid[1]], { icon: labelIcon });
+                                label.addTo(this.labelLayers.kelurahan);
+                            }
+                        }).addTo(this.layerGroups.kelurahan);
+
+                        if (this.layers.labels) {
+                            this.labelLayers.kecamatan.addTo(this.map);
+                            this.labelLayers.kelurahan.addTo(this.map);
+                        }
+
                     } catch (error) {
-                        console.error('Error loading kelurahan layer:', error);
+                        console.error('Error loading GeoJSON layers:', error);
                     }
                 },
 
@@ -266,7 +555,7 @@
                         const icons = {
                             hotel: '<div class="bg-purple-500 text-white w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold shadow-lg">H</div>',
                             restoran: '<div class="bg-orange-500 text-white w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold shadow-lg">R</div>',
-                            cafe: '<div class="bg-brown-500 text-white w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold shadow-lg">C</div>',
+                            cafe: '<div class="bg-amber-600 text-white w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold shadow-lg">C</div>',
                             guest_house: '<div class="bg-teal-500 text-white w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold shadow-lg">G</div>',
                             homestay: '<div class="bg-pink-500 text-white w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold shadow-lg">S</div>',
                         };

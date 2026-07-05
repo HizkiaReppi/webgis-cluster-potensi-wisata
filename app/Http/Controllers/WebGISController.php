@@ -3,7 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\ClusterResult;
-use App\Models\Kecamatan;
+use App\Models\Kelurahan;
 use Illuminate\View\View;
 
 class WebGISController extends Controller
@@ -14,11 +14,33 @@ class WebGISController extends Controller
     public function index(): View
     {
         $hasClusterResults = ClusterResult::exists();
-        $kecamatans = Kecamatan::with('kelurahans')->get();
+
+        $clusterResults = ClusterResult::with('kelurahan')
+            ->get()
+            ->map(fn ($result) => [
+                'kelurahan' => $result->kelurahan?->nama,
+                'cluster' => $result->cluster_number,
+                'potensi' => $result->potensi,
+            ])
+            ->toArray();
+
+        // Get feature details for each kelurahan
+        $kelurahans = Kelurahan::with(['njops', 'objekWisatas', 'fasilitasPendukungs', 'aksesibilitas', 'kecamatan'])
+            ->get();
+
+        $featureDetails = $kelurahans->map(fn ($kel) => [
+            'kelurahan' => $kel->nama,
+            'kecamatan' => $kel->kecamatan?->nama,
+            'njop' => $kel->njops->avg('nir'),
+            'wisata_count' => $kel->objekWisatas->count(),
+            'fasilitas_count' => $kel->fasilitasPendukungs->count(),
+            'panjang_jalan' => $kel->aksesibilitas?->panjang_jalan_km,
+        ])->toArray();
 
         return view('pages.webgis.index', [
             'hasClusterResults' => $hasClusterResults,
-            'kecamatans' => $kecamatans,
+            'clusterResults' => $clusterResults,
+            'featureDetails' => $featureDetails,
         ]);
     }
 }
