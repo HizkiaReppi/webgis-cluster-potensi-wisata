@@ -6,7 +6,7 @@
         created_at: '{{ auth()->user()->created_at ? auth()->user()->created_at->format('d M Y') : '' }}'
     },
     saveProfile() {
-        console.log('Saving profile...', this.user);
+        console.log('Saving profile...');
     }
 }">
     <div class="mb-6 rounded-2xl border border-gray-200 p-5 lg:p-6 dark:border-gray-800">
@@ -48,7 +48,7 @@
     </div>
 
     <!-- Profile Info Modal -->
-    <x-ui.modal x-data="{ open: false }" @open-profile-info-modal.window="open = true" :isOpen="false" class="max-w-[700px]">
+    <x-common.modal x-data="{ open: false }" @open-profile-info-modal.window="open = true" :isOpen="false" class="max-w-[700px]">
         <div
             class="no-scrollbar relative w-full max-w-[700px] overflow-y-auto rounded-3xl bg-white p-4 dark:bg-gray-900 lg:p-11">
             <div class="px-2 pr-14">
@@ -97,5 +97,5 @@
                 </div>
             </form>
         </div>
-    </x-ui.modal>
+    </x-common.modal>
 </div>
