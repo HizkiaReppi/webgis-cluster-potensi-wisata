@@ -9,9 +9,10 @@ use App\Exports\NjopExport;
 use App\Exports\ObjekWisataExport;
 use App\Models\Kecamatan;
 use Barryvdh\DomPDF\Facade\Pdf;
+use Illuminate\Http\Response;
 use Illuminate\View\View;
+use Maatwebsite\Excel\Facades\Excel;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
-use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class LaporanController extends Controller
 {
@@ -28,7 +29,7 @@ class LaporanController extends Controller
      */
     public function exportClustering(): BinaryFileResponse
     {
-        return (new ClusteringExport)->download('hasil-clustering-'.date('Y-m-d').'.xlsx');
+        return Excel::download(new ClusteringExport, 'hasil-clustering-'.date('Y-m-d').'.xlsx');
     }
 
     /**
@@ -36,7 +37,7 @@ class LaporanController extends Controller
      */
     public function exportKelurahan(): BinaryFileResponse
     {
-        return (new KelurahanExport)->download('data-kelurahan-'.date('Y-m-d').'.xlsx');
+        return Excel::download(new KelurahanExport, 'data-kelurahan-'.date('Y-m-d').'.xlsx');
     }
 
     /**
@@ -44,7 +45,7 @@ class LaporanController extends Controller
      */
     public function exportObjekWisata(): BinaryFileResponse
     {
-        return (new ObjekWisataExport)->download('data-objek-wisata-'.date('Y-m-d').'.xlsx');
+        return Excel::download(new ObjekWisataExport, 'data-objek-wisata-'.date('Y-m-d').'.xlsx');
     }
 
     /**
@@ -52,7 +53,7 @@ class LaporanController extends Controller
      */
     public function exportFasilitas(): BinaryFileResponse
     {
-        return (new FasilitasExport)->download('data-fasilitas-'.date('Y-m-d').'.xlsx');
+        return Excel::download(new FasilitasExport, 'data-fasilitas-'.date('Y-m-d').'.xlsx');
     }
 
     /**
@@ -60,13 +61,13 @@ class LaporanController extends Controller
      */
     public function exportNjop(): BinaryFileResponse
     {
-        return (new NjopExport)->download('data-njop-'.date('Y-m-d').'.xlsx');
+        return Excel::download(new NjopExport, 'data-njop-'.date('Y-m-d').'.xlsx');
     }
 
     /**
      * Generate PDF report for clustering results.
      */
-    public function pdfClustering(): StreamedResponse
+    public function pdfClustering(): BinaryFileResponse|Response
     {
         $kecamatans = Kecamatan::with(['kelurahans.clusterResult'])->get();
 
@@ -81,7 +82,7 @@ class LaporanController extends Controller
     /**
      * Generate PDF summary report.
      */
-    public function pdfSummary(): StreamedResponse
+    public function pdfSummary(): BinaryFileResponse|Response
     {
         $kecamatans = Kecamatan::with(['kelurahans.clusterResult', 'kelurahans.objekWisatas', 'kelurahans.fasilitasPendukungs'])->get();
 
