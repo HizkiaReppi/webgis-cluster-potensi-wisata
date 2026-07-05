@@ -28,6 +28,14 @@ Route::get('/about', [PublicController::class, 'about'])->name('about');
 
 // Contact Page
 Route::get('/contact', [PublicController::class, 'contact'])->name('contact');
+Route::post('/contact', [PublicController::class, 'submitContact'])->name('contact.submit');
+
+// Contributors Page
+Route::get('/contributors', [PublicController::class, 'contributors'])->name('contributors');
+
+// Legal Pages
+Route::get('/privacy-policy', [PublicController::class, 'privacyPolicy'])->name('privacy-policy');
+Route::get('/terms-of-service', [PublicController::class, 'termsOfService'])->name('terms-of-service');
 
 // WebGIS - Public access
 Route::get('/webgis', [WebGISController::class, 'index'])->name('webgis');

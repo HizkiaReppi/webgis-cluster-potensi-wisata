@@ -7,6 +7,7 @@ use App\Models\FasilitasPendukung;
 use App\Models\Kecamatan;
 use App\Models\Kelurahan;
 use App\Models\ObjekWisata;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
 
 class PublicController extends Controller
@@ -40,5 +41,27 @@ class PublicController extends Controller
     public function contact(): View
     {
         return view('pages.contact');
+    }
+
+    public function contributors(): View
+    {
+        return view('pages.contributors');
+    }
+
+    public function privacyPolicy(): View
+    {
+        return view('pages.privacy-policy');
+    }
+
+    public function termsOfService(): View
+    {
+        return view('pages.terms-of-service');
+    }
+
+    public function submitContact(): RedirectResponse
+    {
+        // In production, you would send email or store in database
+        // For now, just redirect back with success message
+        return redirect()->back()->with('success', 'Terima kasih! Pesan Anda telah diterima. Kami akan segera menghubungi Anda.');
     }
 }
