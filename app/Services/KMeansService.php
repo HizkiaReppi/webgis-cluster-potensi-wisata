@@ -8,6 +8,10 @@ use Illuminate\Support\Collection;
 
 class KMeansService
 {
+    private const RANDOM_SEED = 42;
+
+    private array $featureColumns = ['njop', 'wisata_count', 'fasilitas_count', 'panjang_jalan'];
+
     public function __construct(
         private NormalizationService $normalizer
     ) {}
@@ -22,6 +26,9 @@ class KMeansService
      */
     public function run(int $k = 3, int $maxIterations = 100, string $initialization = 'kmeans++'): array
     {
+        // Set random seed for reproducibility (same as sklearn random_state=42)
+        $this->setRandomSeed();
+
         // 1. Get clustering data
         $data = $this->getClusteringData();
 
@@ -38,14 +45,13 @@ class KMeansService
         $dataArray = $data->toArray();
 
         // 3. Normalize data
-        $normalized = $this->normalizer->minMaxNormalize($dataArray);
+        $stats = $this->normalizer->getStats($dataArray, $this->featureColumns);
+        $normalized = $this->normalizer->minMaxNormalize($dataArray, $this->featureColumns);
 
-        // 4. Initialize centroids
-        $centroids = $initialization === 'kmeans++'
-            ? $this->initializeKMeansPlusPlus($normalized, $k)
-            : $this->initializeRandom($normalized, $k);
+        // 4. Initialize centroids using K-Means++ (same as sklearn default n_init=10)
+        $centroids = $this->initializeKMeansPlusPlus($normalized, $k);
 
-        // 5. Run K-Means iterations
+        // 5. Run K-Means iterations (same as sklearn max_iter=300)
         $assignments = [];
         $iteration = 0;
         $converged = false;
@@ -66,12 +72,12 @@ class KMeansService
             $centroids = $newCentroids;
         }
 
-        // 6. Map clusters to potential levels based on mean values
-        $clusterMeans = $this->calculateClusterMeans($normalized, $assignments, $k);
-        $potentialMapping = $this->mapToPotentialLevels($clusterMeans);
+        // 6. Map clusters to potential levels using centroid sum on original scale (like notebook)
+        $centroidSums = $this->calculateCentroidSums($centroids, $stats);
+        $potentialMapping = $this->mapToPotentialLevels($centroidSums);
 
         // 7. Store results in database
-        $this->storeResults($data, $normalized, $assignments, $potentialMapping, $iteration);
+        $this->storeResults($data, $normalized, $assignments, $potentialMapping, $iteration, $centroidSums);
 
         return [
             'success' => true,
@@ -79,6 +85,15 @@ class KMeansService
             'iterations' => $iteration,
             'clusters' => $this->formatClusterResults($data, $assignments, $potentialMapping),
         ];
+    }
+
+    /**
+     * Set random seed for reproducibility (matching sklearn random_state=42).
+     */
+    private function setRandomSeed(): void
+    {
+        mt_srand(self::RANDOM_SEED);
+        srand(self::RANDOM_SEED);
     }
 
     /**
@@ -102,39 +117,40 @@ class KMeansService
     }
 
     /**
-     * Initialize centroids randomly from data points.
+     * Extract feature vector from data point (normalized values).
      */
-    private function initializeRandom(array $data, int $k): array
+    private function extractFeatures(array $point): array
     {
-        $indices = array_rand($data, $k);
-        if (! is_array($indices)) {
-            $indices = [$indices];
-        }
-
-        return array_map(fn ($idx) => $this->extractFeatures($data[$idx]), $indices);
+        return [
+            $point['njop_normalized'] ?? 0,
+            $point['wisata_count_normalized'] ?? 0,
+            $point['fasilitas_count_normalized'] ?? 0,
+            $point['panjang_jalan_normalized'] ?? 0,
+        ];
     }
 
     /**
-     * Initialize centroids using K-Means++ algorithm for better convergence.
+     * Initialize centroids using K-Means++ algorithm (matching sklearn implementation).
      */
     private function initializeKMeansPlusPlus(array $data, int $k): array
     {
         $n = count($data);
+        $numFeatures = count($this->featureColumns);
 
         // Choose first centroid randomly
-        $firstIndex = random_int(0, $n - 1);
+        $firstIndex = mt_rand(0, $n - 1);
         $centroids[] = $this->extractFeatures($data[$firstIndex]);
 
-        // Choose remaining centroids
+        // Choose remaining centroids with probability proportional to distance squared
         for ($i = 1; $i < $k; $i++) {
             $distances = [];
             $totalDistance = 0;
 
-            // Calculate distance to nearest centroid for each point
+            // Calculate squared distance to nearest centroid for each point
             foreach ($data as $j => $point) {
                 $minDist = PHP_FLOAT_MAX;
                 foreach ($centroids as $centroid) {
-                    $dist = $this->euclideanDistance($this->extractFeatures($point), $centroid);
+                    $dist = $this->euclideanDistanceSquared($this->extractFeatures($point), $centroid);
                     $minDist = min($minDist, $dist);
                 }
                 $distances[$j] = $minDist;
@@ -142,7 +158,7 @@ class KMeansService
             }
 
             // Choose next centroid with probability proportional to distance squared
-            $random = mt_rand() / mt_getrandmax() * $totalDistance;
+            $random = (mt_rand() / mt_getrandmax()) * $totalDistance;
             $cumulative = 0;
             foreach ($distances as $j => $dist) {
                 $cumulative += $dist;
@@ -154,19 +170,6 @@ class KMeansService
         }
 
         return $centroids;
-    }
-
-    /**
-     * Extract feature vector from data point.
-     */
-    private function extractFeatures(array $point): array
-    {
-        return [
-            $point['njop_normalized'] ?? 0,
-            $point['wisata_count_normalized'] ?? 0,
-            $point['fasilitas_count_normalized'] ?? 0,
-            $point['panjang_jalan_normalized'] ?? 0,
-        ];
     }
 
     /**
@@ -200,14 +203,15 @@ class KMeansService
      */
     private function recalculateCentroids(array $data, array $assignments, int $k): array
     {
-        $centroids = array_fill(0, $k, [0, 0, 0, 0]);
+        $numFeatures = count($this->featureColumns);
+        $centroids = array_fill(0, $k, array_fill(0, $numFeatures, 0));
         $counts = array_fill(0, $k, 0);
 
         foreach ($data as $index => $point) {
             $cluster = $assignments[$index];
             $features = $this->extractFeatures($point);
 
-            for ($i = 0; $i < 4; $i++) {
+            for ($i = 0; $i < $numFeatures; $i++) {
                 $centroids[$cluster][$i] += $features[$i];
             }
             $counts[$cluster]++;
@@ -228,12 +232,20 @@ class KMeansService
      */
     private function euclideanDistance(array $a, array $b): float
     {
+        return sqrt($this->euclideanDistanceSquared($a, $b));
+    }
+
+    /**
+     * Calculate squared Euclidean distance (faster for comparisons).
+     */
+    private function euclideanDistanceSquared(array $a, array $b): float
+    {
         $sum = 0;
         for ($i = 0; $i < count($a); $i++) {
             $sum += pow($a[$i] - $b[$i], 2);
         }
 
-        return sqrt($sum);
+        return $sum;
     }
 
     /**
@@ -251,47 +263,48 @@ class KMeansService
     }
 
     /**
-     * Calculate mean feature values for each cluster.
+     * Calculate centroid sums on original scale (matching notebook approach).
+     * Returns sum of each centroid's features converted back to original scale.
      */
-    private function calculateClusterMeans(array $data, array $assignments, int $k): array
+    private function calculateCentroidSums(array $normalizedCentroids, array $stats): array
     {
-        $sums = array_fill(0, $k, [0, 0, 0, 0]);
-        $counts = array_fill(0, $k, 0);
+        $centroidSums = [];
 
-        foreach ($data as $index => $point) {
-            $cluster = $assignments[$index];
-            $features = $this->extractFeatures($point);
+        foreach ($normalizedCentroids as $clusterIndex => $centroid) {
+            $sum = 0;
+            $columns = ['njop', 'wisata_count', 'fasilitas_count', 'panjang_jalan'];
 
-            for ($i = 0; $i < 4; $i++) {
-                $sums[$cluster][$i] += $features[$i];
+            foreach ($columns as $i => $column) {
+                // Denormalize to original scale
+                $denormalized = $this->normalizer->denormalize(
+                    $centroid[$i],
+                    $stats[$column]['min'],
+                    $stats[$column]['max']
+                );
+                $sum += $denormalized;
             }
-            $counts[$cluster]++;
+
+            $centroidSums[$clusterIndex] = $sum;
         }
 
-        // Calculate means
-        $means = [];
-        for ($i = 0; $i < $k; $i++) {
-            $divisor = $counts[$i] > 0 ? $counts[$i] : 1;
-            $means[$i] = array_sum($sums[$i]) / ($divisor * 4); // Average across all features
-        }
-
-        return $means;
+        return $centroidSums;
     }
 
     /**
-     * Map clusters to potential levels based on mean values.
+     * Map clusters to potential levels based on centroid sum (like notebook).
+     * Highest sum = Potensi Tinggi, Medium = Sedang, Lowest = Rendah
      */
-    private function mapToPotentialLevels(array $clusterMeans): array
+    private function mapToPotentialLevels(array $centroidSums): array
     {
-        // Sort clusters by mean value (descending)
-        $sorted = $clusterMeans;
-        arsort($sorted);
+        // Sort clusters by sum value (ascending: rendah, sedang, tinggi)
+        $sorted = $centroidSums;
+        asort($sorted);
 
         $keys = array_keys($sorted);
         $mapping = [];
 
-        // Highest mean = tinggi, medium = sedang, lowest = rendah
-        $potentials = [ClusterResult::POTENSI_TINGGI, ClusterResult::POTENSI_SEDANG, ClusterResult::POTENSI_RENDAH];
+        // Map based on sorted order: first=terendah, last=tertinggi
+        $potentials = [ClusterResult::POTENSI_RENDAH, ClusterResult::POTENSI_SEDANG, ClusterResult::POTENSI_TINGGI];
 
         foreach ($keys as $i => $clusterNum) {
             $mapping[$clusterNum] = $potentials[$i] ?? ClusterResult::POTENSI_RENDAH;
@@ -303,13 +316,13 @@ class KMeansService
     /**
      * Store clustering results in database.
      */
-    private function storeResults(Collection $data, array $normalized, array $assignments, array $potentialMapping, int $iteration): void
+    private function storeResults(Collection $data, array $normalized, array $assignments, array $potentialMapping, int $iteration, array $centroidSums): void
     {
-        // Clear existing results first (truncate commits implicitly in MySQL)
+        // Clear existing results first
         ClusterResult::truncate();
 
         // Get stats for denormalization
-        $stats = $this->normalizer->getStats($data->toArray());
+        $stats = $this->normalizer->getStats($data->toArray(), $this->featureColumns);
 
         // Insert new results
         $records = [];
@@ -320,11 +333,9 @@ class KMeansService
             $records[] = [
                 'kelurahan_id' => $kelurahan['id'],
                 'cluster_number' => $cluster,
+                'cluster_sum' => $centroidSums[$cluster] ?? 0,
                 'potensi' => $potentialMapping[$cluster],
                 'njop_normalized' => $norm['njop_normalized'],
-                'wisata_count_normalized' => $norm['wisata_count_normalized'],
-                'fasilitas_count_normalized' => $norm['fasilitas_count_normalized'],
-                'panjang_jalan_normalized' => $norm['panjang_jalan_normalized'],
                 'njop_raw' => $this->normalizer->denormalize(
                     $norm['njop_normalized'],
                     $stats['njop']['min'],

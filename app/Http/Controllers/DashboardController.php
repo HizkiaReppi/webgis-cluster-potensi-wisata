@@ -6,6 +6,7 @@ use App\Models\ClusterResult;
 use App\Models\FasilitasPendukung;
 use App\Models\Kecamatan;
 use App\Models\Kelurahan;
+use App\Models\Njop;
 use App\Models\ObjekWisata;
 use Illuminate\Http\JsonResponse;
 use Illuminate\View\View;
@@ -22,12 +23,26 @@ class DashboardController extends Controller
             'total_kelurahan' => Kelurahan::count(),
             'total_objek_wisata' => ObjekWisata::count(),
             'total_fasilitas' => FasilitasPendukung::count(),
+            'total_njop' => Njop::count(),
             'total_cluster_tinggi' => ClusterResult::where('potensi', 'tinggi')->count(),
             'total_cluster_sedang' => ClusterResult::where('potensi', 'sedang')->count(),
             'total_cluster_rendah' => ClusterResult::where('potensi', 'rendah')->count(),
         ];
 
-        return view('pages.dashboard.index', compact('statistics'));
+        // Top kelurahan by cluster
+        $topKelurahan = ClusterResult::with(['kelurahan.kecamatan'])
+            ->where('potensi', 'tinggi')
+            ->orderBy('cluster_sum', 'desc')
+            ->take(5)
+            ->get()
+            ->map(fn ($r) => [
+                'nama' => $r->kelurahan?->nama,
+                'kecamatan' => $r->kelurahan?->kecamatan?->nama,
+                'cluster_sum' => round($r->cluster_sum, 2),
+                'njop_normalized' => $r->njop_normalized,
+            ]);
+
+        return view('pages.dashboard.index', compact('statistics', 'topKelurahan'));
     }
 
     /**
@@ -40,6 +55,7 @@ class DashboardController extends Controller
             'total_kelurahan' => Kelurahan::count(),
             'total_objek_wisata' => ObjekWisata::count(),
             'total_fasilitas' => FasilitasPendukung::count(),
+            'total_njop' => Njop::count(),
             'total_cluster_tinggi' => ClusterResult::where('potensi', 'tinggi')->count(),
             'total_cluster_sedang' => ClusterResult::where('potensi', 'sedang')->count(),
             'total_cluster_rendah' => ClusterResult::where('potensi', 'rendah')->count(),
@@ -53,23 +69,25 @@ class DashboardController extends Controller
      */
     public function chartData(): JsonResponse
     {
-        // Objek wisata per kecamatan
-        $wisatasPerKecamatan = Kecamatan::withCount('kelurahans.objekWisatas')
-            ->get()
-            ->map(fn ($k) => [
-                'kecamatan' => $k->nama,
-                'count' => $k->kelurahans_objek_wisatas_count,
-            ]);
-
-        // Cluster distribution
+        // 1. Cluster distribution
         $clusterDistribution = [
             ['label' => 'Potensi Tinggi', 'count' => ClusterResult::where('potensi', 'tinggi')->count(), 'color' => '#ef4444'],
             ['label' => 'Potensi Sedang', 'count' => ClusterResult::where('potensi', 'sedang')->count(), 'color' => '#eab308'],
             ['label' => 'Potensi Rendah', 'count' => ClusterResult::where('potensi', 'rendah')->count(), 'color' => '#22c55e'],
         ];
 
-        // Fasilitas distribution by type
-        $fasilitasByType = FasilitasPendukung::selectRaw('jenis, COUNT(*) as count')
+        // 2. Objek wisata per kecamatan
+        $wisatasPerKecamatan = [];
+        $kecamatans = Kecamatan::with('kelurahans.objekWisatas')->get();
+        foreach ($kecamatans as $kec) {
+            $wisatasPerKecamatan[] = [
+                'kecamatan' => $kec->nama,
+                'count' => $kec->kelurahans->sum(fn ($kel) => $kel->objekWisatas->count()),
+            ];
+        }
+
+        // 3. Fasilitas distribution by type
+        $fasByType = FasilitasPendukung::selectRaw('jenis, COUNT(*) as count')
             ->groupBy('jenis')
             ->pluck('count', 'jenis')
             ->toArray();
@@ -78,21 +96,73 @@ class DashboardController extends Controller
         foreach (FasilitasPendukung::jenisOptions() as $key => $label) {
             $fasilitasDistribution[] = [
                 'jenis' => $label,
-                'count' => $fasilitasByType[$key] ?? 0,
+                'key' => $key,
+                'count' => $fasByType[$key] ?? 0,
             ];
         }
 
-        // Perbandingan kelurahan by cluster
-        $kelurahanByCluster = ClusterResult::selectRaw('potensi, COUNT(*) as count')
-            ->groupBy('potensi')
-            ->pluck('count', 'potensi')
-            ->toArray();
+        // 4. Average NJOP per kecamatan
+        $njopPerKecamatan = [];
+        foreach ($kecamatans as $kec) {
+            $avgNjop = $kec->kelurahans
+                ->map(fn ($kel) => $kel->njops->avg('nir') ?? 0)
+                ->filter(fn ($v) => $v > 0)
+                ->avg();
+
+            $njopPerKecamatan[] = [
+                'kecamatan' => $kec->nama,
+                'avg_njop' => $avgNjop ? round($avgNjop / 1000000, 1) : 0, // dalam jutaan
+            ];
+        }
+
+        // 5. Kelurahan ranking by cluster sum (top 10)
+        $topKelurahanByCluster = ClusterResult::with('kelurahan.kecamatan')
+            ->orderBy('cluster_sum', 'desc')
+            ->take(10)
+            ->get()
+            ->map(fn ($r) => [
+                'nama' => $r->kelurahan?->nama ?? 'Unknown',
+                'kecamatan' => $r->kelurahan?->kecamatan?->nama ?? 'Unknown',
+                'cluster_sum' => round($r->cluster_sum, 2),
+                'potensi' => $r->potensi,
+                'njop' => round($r->njop_normalized * 100, 1),
+                'wisata' => $r->wisata_count,
+                'fasilitas' => $r->fasilitas_count,
+            ]);
+
+        // 6. Fasilitas per kecamatan
+        $fasilitasPerKecamatan = [];
+        foreach ($kecamatans as $kec) {
+            $fasilitasPerKecamatan[] = [
+                'kecamatan' => $kec->nama,
+                'count' => $kec->kelurahans->sum(fn ($kel) => $kel->fasilitasPendukungs->count()),
+            ];
+        }
+
+        // 7. Cluster by kecamatan
+        $clusterByKecamatan = [];
+        foreach ($kecamatans as $kec) {
+            $clusters = $kec->kelurahans
+                ->map(fn ($kel) => $kel->clusterResult?->potensi)
+                ->filter()
+                ->countBy();
+
+            $clusterByKecamatan[] = [
+                'kecamatan' => $kec->nama,
+                'tinggi' => $clusters['tinggi'] ?? 0,
+                'sedang' => $clusters['sedang'] ?? 0,
+                'rendah' => $clusters['rendah'] ?? 0,
+            ];
+        }
 
         return response()->json([
-            'wisatas_per_kecamatan' => $wisatasPerKecamatan,
             'cluster_distribution' => $clusterDistribution,
+            'wisatas_per_kecamatan' => $wisatasPerKecamatan,
             'fasilitas_distribution' => $fasilitasDistribution,
-            'kelurahan_by_cluster' => $kelurahanByCluster,
+            'njop_per_kecamatan' => $njopPerKecamatan,
+            'top_kelurahan' => $topKelurahanByCluster,
+            'fasilitas_per_kecamatan' => $fasilitasPerKecamatan,
+            'cluster_by_kecamatan' => $clusterByKecamatan,
         ]);
     }
 }

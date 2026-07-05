@@ -15,11 +15,9 @@ class ClusterResult extends Model
     protected $fillable = [
         'kelurahan_id',
         'cluster_number',
+        'cluster_sum',
         'potensi',
         'njop_normalized',
-        'wisata_count_normalized',
-        'fasilitas_count_normalized',
-        'panjang_jalan_normalized',
         'njop_raw',
         'wisata_count',
         'fasilitas_count',
@@ -32,10 +30,8 @@ class ClusterResult extends Model
     {
         return [
             'cluster_number' => 'integer',
+            'cluster_sum' => 'decimal:4',
             'njop_normalized' => 'decimal:4',
-            'wisata_count_normalized' => 'decimal:4',
-            'fasilitas_count_normalized' => 'decimal:4',
-            'panjang_jalan_normalized' => 'decimal:4',
             'njop_raw' => 'decimal:2',
             'fasilitas_count' => 'integer',
             'panjang_jalan_raw' => 'decimal:2',
