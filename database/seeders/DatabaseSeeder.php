@@ -22,6 +22,9 @@ class DatabaseSeeder extends Seeder
             NjopSeeder::class,
             FasilitasPendukungSeeder::class,
             AksesibilitasSeeder::class,
+            // GeoJSON seeders - run after basic seeders to update polygon data
+            KecamatanGeoJSONSeeder::class,
+            KelurahanGeoJSONSeeder::class,
         ]);
     }
 }
