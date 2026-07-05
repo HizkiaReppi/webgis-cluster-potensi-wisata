@@ -54,6 +54,7 @@ Route::middleware('auth')->group(function () {
         Route::post('/run', [KMeansController::class, 'run'])->name('run');
         Route::get('/statistics', [KMeansController::class, 'statistics'])->name('statistics');
         Route::delete('/clear', [KMeansController::class, 'clear'])->name('clear');
+        Route::get('/cara-kerja', fn () => view('pages.clustering.cara-kerja'))->name('cara-kerja');
     });
 
     // Laporan / Reports
