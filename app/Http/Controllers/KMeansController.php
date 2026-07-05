@@ -66,8 +66,9 @@ class KMeansController extends Controller
         }
 
         // Search by nama kelurahan
-        if ($request->filled('search')) {
-            $query->whereHas('kelurahan', fn ($q) => $q->where('nama', 'like', '%'.$request->search.'%'));
+        $searchValue = $request->input('search');
+        if ($searchValue && is_string($searchValue)) {
+            $query->whereHas('kelurahan', fn ($q) => $q->where('nama', 'like', '%'.$searchValue.'%'));
         }
 
         $recordsTotal = ClusterResult::count();

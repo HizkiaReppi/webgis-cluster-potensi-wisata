@@ -61,74 +61,77 @@
         <!-- Clustering Form -->
         <div class="lg:col-span-1">
             <div class="rounded-xl border border-gray-200 bg-white p-6 dark:border-gray-800 dark:bg-white/[0.03]">
-                <h3 class="text-lg font-semibold text-gray-800 dark:text-white mb-4">Parameter Clustering</h3>
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-lg font-semibold text-gray-800 dark:text-white">Parameter Clustering</h3>
+                    <a href="{{ route('clustering.cara-kerja') }}" class="inline-flex items-center gap-1 text-brand-500 hover:text-brand-600 text-sm font-medium transition-colors">
+                        Cara Kerja
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path>
+                        </svg>
+                    </a>
+                </div>
 
-                @if(!$hasClusterResults)
-                    <form action="{{ route('clustering.run') }}" method="POST">
-                        @csrf
-
-                        <div class="mb-4">
-                            <label for="k" class="block mb-2 text-sm font-medium text-gray-700 dark:text-gray-300">
-                                Jumlah Cluster
-                            </label>
-                            <input type="number" name="k" id="k" value="{{ old('k', 3) }}" min="2" max="10"
-                                   class="w-full rounded-lg border border-gray-300 px-4 py-2.5 text-sm focus:border-brand-500 focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-white">
-                            <p class="mt-1 text-xs text-gray-500">Default: 3 (Tinggi, Sedang, Rendah)</p>
-                        </div>
-
-                        <div class="mb-4">
-                            <label for="max_iterations" class="block mb-2 text-sm font-medium text-gray-700 dark:text-gray-300">
-                                Maksimum Iterasi
-                            </label>
-                            <input type="number" name="max_iterations" id="max_iterations" value="{{ old('max_iterations', 100) }}" min="10" max="500"
-                                   class="w-full rounded-lg border border-gray-300 px-4 py-2.5 text-sm focus:border-brand-500 focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-white">
-                        </div>
-
-                        <div class="mb-4">
-                            <label for="initialization" class="block mb-2 text-sm font-medium text-gray-700 dark:text-gray-300">
-                                Metode Inisialisasi
-                            </label>
-                            <select name="initialization" id="initialization"
-                                    class="w-full rounded-lg border border-gray-300 px-4 py-2.5 text-sm focus:border-brand-500 focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-white">
-                                <option value="kmeans++" {{ old('initialization', 'kmeans++') == 'kmeans++' ? 'selected' : '' }}>K-Means++ (Recommended)</option>
-                                <option value="random" {{ old('initialization') == 'random' ? 'selected' : '' }}>Random</option>
-                            </select>
-                        </div>
-
-                        <div class="bg-blue-50 dark:bg-blue-500/10 p-4 rounded-lg mb-4">
-                            <h4 class="font-medium text-blue-800 dark:text-blue-400 mb-2">Variabel Analisis:</h4>
-                            <ul class="text-sm text-blue-700 dark:text-blue-300 space-y-1">
-                                <li>• NJOP (Nilai Indikasi Rata-rata)</li>
-                                <li>• Jumlah Objek Wisata</li>
-                                <li>• Jumlah Fasilitas Pendukung</li>
-                                <li>• Panjang Jalan (KM)</li>
-                            </ul>
-                        </div>
-
-                        <button type="submit" class="w-full px-4 py-2.5 bg-brand-500 text-white rounded-lg hover:bg-brand-600 transition-colors font-medium">
-                            Jalankan Clustering
-                        </button>
-                    </form>
-                @else
-                    <div class="bg-green-50 dark:bg-green-500/10 p-4 rounded-lg mb-4">
-                        <p class="text-green-700 dark:text-green-400 font-medium">Clustering sudah pernah dijalankan.</p>
-                        <p class="text-sm text-green-600 dark:text-green-300 mt-1">Jalankan ulang untuk update hasil.</p>
+                <form action="{{ route('clustering.run') }}" method="POST" id="runForm">
+                    @csrf
+                    <div class="mb-4">
+                        <label for="k" class="block mb-2 text-sm font-medium text-gray-700 dark:text-gray-300">
+                            Jumlah Cluster
+                        </label>
+                        <input type="number" name="k" id="k" value="{{ old('k', 3) }}" min="2" max="10"
+                               class="w-full rounded-lg border border-gray-300 px-4 py-2.5 text-sm focus:border-brand-500 focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-white">
+                        <p class="mt-1 text-xs text-gray-500">Default: 3 (Tinggi, Sedang, Rendah)</p>
                     </div>
 
-                    <form action="{{ route('clustering.run') }}" method="POST">
-                        @csrf
-                        <button type="submit" class="w-full px-4 py-2.5 bg-brand-500 text-white rounded-lg hover:bg-brand-600 transition-colors font-medium">
-                            Jalankan Ulang Clustering
-                        </button>
-                    </form>
+                    <div class="mb-4">
+                        <label for="max_iterations" class="block mb-2 text-sm font-medium text-gray-700 dark:text-gray-300">
+                            Maksimum Iterasi
+                        </label>
+                        <input type="number" name="max_iterations" id="max_iterations" value="{{ old('max_iterations', 100) }}" min="10" max="500"
+                               class="w-full rounded-lg border border-gray-300 px-4 py-2.5 text-sm focus:border-brand-500 focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-white">
+                    </div>
 
-                    <form action="{{ route('clustering.clear') }}" method="POST" class="mt-3">
+                    <div class="mb-4">
+                        <label for="initialization" class="block mb-2 text-sm font-medium text-gray-700 dark:text-gray-300">
+                            Metode Inisialisasi
+                        </label>
+                        <select name="initialization" id="initialization"
+                                class="w-full rounded-lg border border-gray-300 px-4 py-2.5 text-sm focus:border-brand-500 focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-white">
+                            <option value="kmeans++" {{ old('initialization', 'kmeans++') == 'kmeans++' ? 'selected' : '' }}>K-Means++ (Recommended)</option>
+                            <option value="random" {{ old('initialization') == 'random' ? 'selected' : '' }}>Random</option>
+                        </select>
+                    </div>
+
+                    <div class="bg-blue-50 dark:bg-blue-500/10 p-4 rounded-lg mb-4">
+                        <h4 class="font-medium text-blue-800 dark:text-blue-400 mb-2">Variabel Analisis:</h4>
+                        <ul class="text-sm text-blue-700 dark:text-blue-300 space-y-1">
+                            <li>• NJOP (Nilai Indikasi Rata-rata)</li>
+                            <li>• Jumlah Objek Wisata</li>
+                            <li>• Jumlah Fasilitas Pendukung</li>
+                            <li>• Panjang Jalan (KM)</li>
+                        </ul>
+                    </div>
+
+                    <button type="button" onclick="confirmRunClustering()"
+                            class="w-full px-4 py-2.5 bg-brand-500 text-white rounded-lg hover:bg-brand-600 transition-colors font-medium flex items-center justify-center gap-2">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"></path>
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                        Jalankan Clustering
+                    </button>
+                </form>
+
+                @if($hasClusterResults)
+                    <button type="button" onclick="confirmDeleteClustering()"
+                            class="w-full mt-3 px-4 py-2.5 bg-red-500 text-white rounded-lg hover:bg-red-600 transition-colors font-medium flex items-center justify-center gap-2">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                        </svg>
+                        Hapus Hasil Clustering
+                    </button>
+                    <form action="{{ route('clustering.clear') }}" method="POST" id="deleteForm" class="hidden">
                         @csrf
                         @method('DELETE')
-                        <button type="submit" class="w-full px-4 py-2.5 bg-red-500 text-white rounded-lg hover:bg-red-600 transition-colors font-medium"
-                                onclick="return confirm('Hapus semua hasil clustering?')">
-                            Hapus Hasil Clustering
-                        </button>
                     </form>
                 @endif
             </div>
@@ -173,6 +176,90 @@
             </div>
         </div>
     </div>
+
+    <!-- Confirmation Modal -->
+    <div x-data="{ show: false, title: '', message: '', onConfirm: null, type: 'warning' }"
+         @open-confirm.window="show = true; title = $event.detail.title; message = $event.detail.message; onConfirm = $event.detail.onConfirm; type = $event.detail.type || 'warning'"
+         @close-confirm.window="show = false"
+         @keydown.escape.window="show = false">
+
+        <div x-show="show" x-transition:enter="ease-out duration-200" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100"
+             class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm"
+             @click="show = false">
+            <div x-show="show" x-transition:enter="ease-out duration-200" x-transition:enter-start="opacity-0 scale-95" x-transition:enter-end="opacity-100 scale-100"
+                 class="w-full max-w-md bg-white dark:bg-gray-800 rounded-2xl shadow-2xl overflow-hidden"
+                 @click.stop>
+                <!-- Icon -->
+                <div class="px-6 pt-8 pb-4 text-center">
+                    <template x-if="type === 'danger'">
+                        <div class="w-16 h-16 mx-auto bg-red-100 dark:bg-red-900/30 rounded-full flex items-center justify-center">
+                            <svg class="w-8 h-8 text-red-600 dark:text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
+                            </svg>
+                        </div>
+                    </template>
+                    <template x-if="type === 'warning'">
+                        <div class="w-16 h-16 mx-auto bg-amber-100 dark:bg-amber-900/30 rounded-full flex items-center justify-center">
+                            <svg class="w-8 h-8 text-amber-600 dark:text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                            </svg>
+                        </div>
+                    </template>
+                </div>
+
+                <!-- Content -->
+                <div class="px-6 pb-6 text-center">
+                    <h3 class="text-lg font-bold text-gray-900 dark:text-white" x-text="title"></h3>
+                    <p class="text-gray-600 dark:text-gray-400 mt-2" x-text="message"></p>
+                </div>
+
+                <!-- Actions -->
+                <div class="px-6 pb-6 flex gap-3">
+                    <button @click="show = false"
+                            class="flex-1 px-4 py-2.5 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-xl hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors font-medium">
+                        Batal
+                    </button>
+                    <button @click="show = false; onConfirm && onConfirm()"
+                            class="flex-1 px-4 py-2.5 rounded-xl text-white font-medium shadow-lg transition-all"
+                            :class="{
+                                'bg-red-500 hover:bg-red-600': type === 'danger',
+                                'bg-amber-500 hover:bg-amber-600': type === 'warning',
+                                'bg-brand-500 hover:bg-brand-600': type === 'info' || type === 'success'
+                            }">
+                        Ya, Lanjutkan
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function confirmRunClustering() {
+            window.dispatchEvent(new CustomEvent('open-confirm', {
+                detail: {
+                    title: 'Jalankan Clustering?',
+                    message: 'Proses clustering akan mengelompokkan semua kelurahan berdasarkan variabel NJOP, objek wisata, fasilitas, dan panjang jalan.',
+                    type: 'warning',
+                    onConfirm: function() {
+                        document.getElementById('runForm').submit();
+                    }
+                }
+            }));
+        }
+
+        function confirmDeleteClustering() {
+            window.dispatchEvent(new CustomEvent('open-confirm', {
+                detail: {
+                    title: 'Hapus Hasil Clustering?',
+                    message: 'Semua hasil clustering akan dihapus permanen dari database. Tindakan ini tidak dapat dibatalkan.',
+                    type: 'danger',
+                    onConfirm: function() {
+                        document.getElementById('deleteForm').submit();
+                    }
+                }
+            }));
+        }
+    </script>
 
     @push('scripts')
         <script src="https://cdn.datatables.net/1.13.7/js/jquery.dataTables.min.js"></script>
