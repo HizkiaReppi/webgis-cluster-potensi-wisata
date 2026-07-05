@@ -14,7 +14,19 @@ class Kecamatan extends Model
     protected $fillable = [
         'nama',
         'slug',
+        'latitude',
+        'longitude',
+        'polygon_geojson',
     ];
+
+    protected function casts(): array
+    {
+        return [
+            'polygon_geojson' => 'array',
+            'latitude' => 'decimal:8',
+            'longitude' => 'decimal:8',
+        ];
+    }
 
     protected static function boot(): void
     {
