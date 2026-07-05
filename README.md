@@ -1,58 +1,171 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# GITA - Geographic Investment Tourism Analytics
 
 <p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
+    <img src="https://img.shields.io/badge/PHP-8.3+-777BB4?style=flat-square&logo=php&logoColor=white" alt="PHP Version">
+    <img src="https://img.shields.io/badge/Laravel-13-FF2D20?style=flat-square&logo=laravel&logoColor=white" alt="Laravel Version">
+    <img src="https://img.shields.io/badge/License-Proprietary-4A90D9?style=flat-square" alt="License">
 </p>
 
-## About Laravel
+Sistem peta potensi investasi pariwisata Kota Tomohon berbasis WebGIS dengan algoritma K-Means clustering. Proyek ini dirancang untuk membantu investor menganalisis potensi investasi pariwisata di setiap kelurahan berdasarkan variabel NJOP, jumlah objek wisata, fasilitas pendukung, dan aksesibilitas jalan.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Fitur
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+- **WebGIS Interaktif** - Peta interaktif dengan Leaflet.js dan OpenStreetMap
+- **K-Means Clustering** - Analisis clustering untuk mengelompokkan potensi kelurahan
+- **Dashboard Analytics** - Visualisasi data dan statistik
+- **Export Laporan** - Download data dalam format Excel dan PDF
+- **CRUD Master Data** - Kelola data kecamatan, kelurahan, objek wisata, dan lainnya
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Tech Stack
 
-## Learning Laravel
+| Layer | Teknologi |
+|-------|-----------|
+| Backend | Laravel 13, PHP 8.3 |
+| Frontend | Blade + Alpine.js, Tailwind CSS v4 |
+| WebGIS | Leaflet.js + OpenStreetMap |
+| Database | MySQL |
+| Export | Maatwebsite Excel, DomPDF |
+| Auth | Laravel Fortify |
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+## Requirements
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+- PHP 8.3+
+- Composer 2.x
+- Node.js 18+
+- MySQL 8.0+
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+## Installation
 
 ```bash
-composer require laravel/boost --dev
+# Clone repository
+git clone <repository-url>
+cd cluster-potensi-tomohon
 
-php artisan boost:install
+# Install dependencies
+composer install
+npm install
+
+# Copy environment file
+cp .env.example .env
+
+# Generate application key
+php artisan key:generate
+
+# Create database and configure .env
+# DB_DATABASE=gita
+# DB_USERNAME=root
+# DB_PASSWORD=
+
+# Run migrations
+php artisan migrate
+
+# Seed database (optional)
+php artisan db:seed
+
+# Start development server
+php artisan serve
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+## Default Credentials
 
-## Contributing
+| Role | Email | Password |
+|------|-------|----------|
+| Admin | admin@gita.tomohon.go.id | password |
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+## Lisensi & Hak Cipta
 
-## Code of Conduct
+```
+================================================================================
+                        LISENSI PROPRIETARY
+================================================================================
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+PROYEK INI ADALAH PROPERTI INTELEKTUAL EKSKLUSIF DARI:
+    Hizkia Reppi
 
-## Security Vulnerabilities
+Hak Cipta (c) 2026 Hizkia Reppi. Seluruh hak dilindungi undang-undang.
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+--------------------------------------------------------------------------------
+KETENTUAN PENGGUNAAN:
+--------------------------------------------------------------------------------
 
-## License
+1. DILARANG KERAS:
+   - Menjual, mendistribusikan, atau memindahtangankan proyek ini kepada
+     pihak ketiga dalam bentuk apapun tanpa izin tertulis dari Hizkia Reppi.
+   - Menggunakan proyek ini untuk keperluan komersial tanpa izin resmi.
+   - Mereklamasikan proyek ini sebagai karya sendiri.
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+2. HAK YANG DIIZINKAN:
+   - Menggunakan proyek ini untuk keperluan internal/institusi sendiri.
+   - Memodifikasi kode untuk kebutuhan pribadi/instansi.
+   -开源 fork proyek ini (dengan attribution yang jelas).
+
+3. PENJUALAN:
+   - HANYA Hizkia Reppi yang berwenang menjual/memindahtangankan proyek ini.
+   - Pihak ketiga yang想买 proyek ini HARUS menghubungi Hizkia Reppi secara langsung.
+
+4. PENGGUNAAN INSTANSI:
+   - Pemerintah Kota Tomohon dan instansi terkait berwenang menggunakan
+     proyek ini untuk keperluan resmi dengan attribution yang sesuai.
+
+--------------------------------------------------------------------------------
+PIHAK YANG DIIZINKAN MEMILIKI/PENGGUNA PROYEK INI:
+--------------------------------------------------------------------------------
+
+- Hizkia Reppi (Author & Developer Utama)
+- Pemerintah Kota Tomohon
+- Instansi terkait yang Ditunjuk oleh Hizkia Reppi
+
+--------------------------------------------------------------------------------
+PERINGATAN:
+--------------------------------------------------------------------------------
+
+Jika Anda menemukan proyek ini dijual oleh pihak yang bukan Hizkia Reppi,
+mohon laporkan segera. Penjualan tidak sah akan ditindaklanjuti secara
+hukum sesuai dengan undang-undang hak cipta yang berlaku di Indonesia.
+
+--------------------------------------------------------------------------------
+HUBUNGI PENULIS:
+--------------------------------------------------------------------------------
+
+Email: hizkia.reppi@outlook.com
+GitHub: https://github.com/hizkiareppi
+
+================================================================================
+```
+
+## Struktur Proyek
+
+```
+├── app/
+│   ├── Exports/          # Excel export classes
+│   ├── Http/
+│   │   ├── Controllers/  # Application controllers
+│   │   ├── Middleware/   # Custom middleware
+│   │   └── Requests/     # Form request validation
+│   ├── Imports/          # Excel import classes
+│   ├── Models/           # Eloquent models
+│   └── Services/        # Business logic services
+├── database/
+│   ├── migrations/       # Database migrations
+│   └── seeders/         # Database seeders
+├── resources/
+│   └── views/           # Blade templates
+├── routes/
+│   └── web.php         # Web routes
+└── public/
+    └── images/          # Public assets
+```
+
+## Kontributor
+
+| Nama | Role | Deskripsi |
+|------|------|-----------|
+| Hizkia Reppi | Fullstack Developer & Data Analyst | Lead Developer |
+| William Taroreh | Data Engineer | Data Pipeline |
+| [Support] | Data Analyst | Data Analysis Support |
+
+---
+
+<p align="center" style="color: #6B7280; font-size: 0.875rem;">
+    Hak Cipta (c) 2026 Hizkia Reppi. Seluruh hak dilindungi undang-undang.
+</p>
