@@ -60,8 +60,8 @@
                         return meta.row + meta.settings._iDisplayStart + 1;
                     }, orderable: false },
                     { data: 'nama', name: 'nama' },
-                    { data: 'jenis', name: 'jenis' },
-                    { data: 'kelurahan.nama', name: 'kelurahan.nama' },
+                    { data: 'jenis_label', name: 'jenis', orderable: false, searchable: false },
+                    { data: 'kelurahan', name: 'kelurahan', orderable: false, searchable: false },
                     { data: 'actions', name: 'actions', orderable: false, searchable: false },
                 ],
                 pageLength: 10,

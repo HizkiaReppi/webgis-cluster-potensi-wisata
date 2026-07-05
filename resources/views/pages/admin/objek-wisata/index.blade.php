@@ -62,8 +62,8 @@
                         return meta.row + meta.settings._iDisplayStart + 1;
                     }, orderable: false },
                     { data: 'nama', name: 'nama' },
-                    { data: 'kelurahan.nama', name: 'kelurahan.nama' },
-                    { data: 'kategori', name: 'kategori' },
+                    { data: 'kelurahan', name: 'kelurahan', orderable: false, searchable: false },
+                    { data: 'kategori_label', name: 'kategori', orderable: false, searchable: false },
                     { data: 'latitude', name: 'latitude' },
                     { data: 'longitude', name: 'longitude' },
                     { data: 'actions', name: 'actions', orderable: false, searchable: false },

@@ -59,9 +59,9 @@
                     { data: null, name: 'row_num', render: function(data, type, row, meta) {
                         return meta.row + meta.settings._iDisplayStart + 1;
                     }, orderable: false },
-                    { data: 'kelurahan.nama', name: 'kelurahan.nama' },
+                    { data: 'kelurahan', name: 'kelurahan', orderable: false, searchable: false },
                     { data: 'panjang_jalan_km', name: 'panjang_jalan_km' },
-                    { data: 'kondisi', name: 'kondisi' },
+                    { data: 'kondisi_label', name: 'kondisi', orderable: false, searchable: false },
                     { data: 'actions', name: 'actions', orderable: false, searchable: false },
                 ],
                 pageLength: 10,

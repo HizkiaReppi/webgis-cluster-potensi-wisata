@@ -67,7 +67,7 @@
                     { data: null, name: 'row_num', render: function(data, type, row, meta) {
                         return meta.row + meta.settings._iDisplayStart + 1;
                     }, orderable: false },
-                    { data: 'kelurahan.nama', name: 'kelurahan.nama' },
+                    { data: 'kelurahan', name: 'kelurahan', orderable: false, searchable: false },
                     { data: 'zona', name: 'zona' },
                     { data: 'nir', name: 'nir' },
                     { data: 'formatted_nir', name: 'formatted_nir', orderable: false, searchable: false },
