@@ -78,7 +78,12 @@ class DashboardController extends Controller
 
         // 2. Objek wisata per kecamatan
         $wisatasPerKecamatan = [];
-        $kecamatans = Kecamatan::with('kelurahans.objekWisatas')->get();
+        $kecamatans = Kecamatan::with([
+            'kelurahans.objekWisatas',
+            'kelurahans.njops',
+            'kelurahans.fasilitasPendukungs',
+            'kelurahans.clusterResult',
+        ])->get();
         foreach ($kecamatans as $kec) {
             $wisatasPerKecamatan[] = [
                 'kecamatan' => $kec->nama,

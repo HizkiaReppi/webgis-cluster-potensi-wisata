@@ -335,19 +335,27 @@ class KMeansService
                 'cluster_number' => $cluster,
                 'cluster_sum' => $centroidSums[$cluster] ?? 0,
                 'potensi' => $potentialMapping[$cluster],
-                'njop_normalized' => $norm['njop_normalized'],
+                // NJOP normalized and raw
+                'njop_normalized' => $norm['njop_normalized'] ?? 0,
                 'njop_raw' => $this->normalizer->denormalize(
-                    $norm['njop_normalized'],
+                    $norm['njop_normalized'] ?? 0,
                     $stats['njop']['min'],
                     $stats['njop']['max']
                 ),
+                // WISATA COUNT - raw and normalized
                 'wisata_count' => $kelurahan['wisata_count'],
+                'wisata_count_normalized' => $norm['wisata_count_normalized'] ?? 0,
+                // FASILITAS COUNT - raw and normalized
                 'fasilitas_count' => $kelurahan['fasilitas_count'],
+                'fasilitas_count_normalized' => $norm['fasilitas_count_normalized'] ?? 0,
+                // PANJANG JALAN - raw and normalized
                 'panjang_jalan_raw' => $this->normalizer->denormalize(
-                    $norm['panjang_jalan_normalized'],
+                    $norm['panjang_jalan_normalized'] ?? 0,
                     $stats['panjang_jalan']['min'],
                     $stats['panjang_jalan']['max']
                 ),
+                'panjang_jalan_normalized' => $norm['panjang_jalan_normalized'] ?? 0,
+                // Metadata
                 'iteration_count' => $iteration,
                 'converged_at' => now(),
                 'created_at' => now(),

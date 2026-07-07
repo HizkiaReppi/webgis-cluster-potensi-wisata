@@ -22,6 +22,9 @@ class ClusterResult extends Model
         'wisata_count',
         'fasilitas_count',
         'panjang_jalan_raw',
+        'wisata_count_normalized',
+        'fasilitas_count_normalized',
+        'panjang_jalan_normalized',
         'iteration_count',
         'converged_at',
     ];
@@ -34,7 +37,9 @@ class ClusterResult extends Model
             'njop_normalized' => 'decimal:4',
             'njop_raw' => 'decimal:2',
             'fasilitas_count' => 'integer',
+            'fasilitas_count_normalized' => 'decimal:4',
             'panjang_jalan_raw' => 'decimal:2',
+            'panjang_jalan_normalized' => 'decimal:4',
             'iteration_count' => 'integer',
             'converged_at' => 'datetime',
         ];
