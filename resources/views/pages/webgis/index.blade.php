@@ -67,6 +67,30 @@
                     <span class="text-sm text-gray-700 dark:text-gray-300">Objek Wisata</span>
                 </label>
 
+                <!-- Kategori Objek Wisata -->
+                <div class="ml-4 mt-2 space-y-1 border-l-2 border-gray-200 dark:border-gray-700 pl-3">
+                    <label class="flex items-center gap-2 cursor-pointer">
+                        <input type="checkbox" x-model="layers.wisataAlam" @change="toggleWisataKategori('alam')" checked
+                               class="rounded border-gray-300 text-emerald-500 focus:ring-emerald-500">
+                        <span class="text-xs text-gray-600 dark:text-gray-400">Alam</span>
+                    </label>
+                    <label class="flex items-center gap-2 cursor-pointer">
+                        <input type="checkbox" x-model="layers.wisataBudaya" @change="toggleWisataKategori('budaya')" checked
+                               class="rounded border-gray-300 text-amber-500 focus:ring-amber-500">
+                        <span class="text-xs text-gray-600 dark:text-gray-400">Budaya</span>
+                    </label>
+                    <label class="flex items-center gap-2 cursor-pointer">
+                        <input type="checkbox" x-model="layers.wisataBuatan" @change="toggleWisataKategori('buatan')" checked
+                               class="rounded border-gray-300 text-blue-500 focus:ring-blue-500">
+                        <span class="text-xs text-gray-600 dark:text-gray-400">Buatan</span>
+                    </label>
+                    <label class="flex items-center gap-2 cursor-pointer">
+                        <input type="checkbox" x-model="layers.wisataReligious" @change="toggleWisataKategori('religious')" checked
+                               class="rounded border-gray-300 text-purple-500 focus:ring-purple-500">
+                        <span class="text-xs text-gray-600 dark:text-gray-400">Religious</span>
+                    </label>
+                </div>
+
                 <label class="flex items-center gap-2 cursor-pointer">
                     <input type="checkbox" x-model="layers.fasilitas" @change="toggleLayer('fasilitas')" checked
                            class="rounded border-gray-300 text-brand-500 focus:ring-brand-500">
@@ -99,6 +123,54 @@
                     <div class="flex items-center gap-2">
                         <span class="w-4 h-4 rounded bg-gray-400"></span>
                         <span class="text-xs text-gray-600 dark:text-gray-400">Belum di-cluster</span>
+                    </div>
+                </div>
+
+                <h4 class="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2 mt-4">Legenda Objek Wisata</h4>
+                <div class="space-y-1">
+                    <div class="flex items-center gap-2">
+                        <span class="w-4 h-4 rounded-full bg-emerald-500 flex items-center justify-center text-white text-[8px] font-bold">A</span>
+                        <span class="text-xs text-gray-600 dark:text-gray-400">Alam</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span class="w-4 h-4 rounded-full bg-amber-500 flex items-center justify-center text-white text-[8px] font-bold">B</span>
+                        <span class="text-xs text-gray-600 dark:text-gray-400">Budaya</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span class="w-4 h-4 rounded-full bg-blue-500 flex items-center justify-center text-white text-[8px] font-bold">U</span>
+                        <span class="text-xs text-gray-600 dark:text-gray-400">Buatan</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span class="w-4 h-4 rounded-full bg-purple-500 flex items-center justify-center text-white text-[8px] font-bold">R</span>
+                        <span class="text-xs text-gray-600 dark:text-gray-400">Religious</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span class="w-4 h-4 rounded-full bg-amber-500 flex items-center justify-center text-white text-[8px] font-bold">AG</span>
+                        <span class="text-xs text-gray-600 dark:text-gray-400">Agrowisata</span>
+                    </div>
+                </div>
+
+                <h4 class="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2 mt-4">Legenda Fasilitas</h4>
+                <div class="space-y-1">
+                    <div class="flex items-center gap-2">
+                        <span class="w-4 h-4 rounded-full bg-purple-500 flex items-center justify-center text-white text-[8px] font-bold">H</span>
+                        <span class="text-xs text-gray-600 dark:text-gray-400">Hotel</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span class="w-4 h-4 rounded-full bg-orange-500 flex items-center justify-center text-white text-[8px] font-bold">R</span>
+                        <span class="text-xs text-gray-600 dark:text-gray-400">Restoran</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span class="w-4 h-4 rounded-full bg-amber-600 flex items-center justify-center text-white text-[8px] font-bold">C</span>
+                        <span class="text-xs text-gray-600 dark:text-gray-400">Cafe</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span class="w-4 h-4 rounded-full bg-teal-500 flex items-center justify-center text-white text-[8px] font-bold">G</span>
+                        <span class="text-xs text-gray-600 dark:text-gray-400">Guest House</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span class="w-4 h-4 rounded-full bg-pink-500 flex items-center justify-center text-white text-[8px] font-bold">S</span>
+                        <span class="text-xs text-gray-600 dark:text-gray-400">Homestay</span>
                     </div>
                 </div>
             </div>
@@ -316,12 +388,22 @@
                     objekWisata: true,
                     fasilitas: true,
                     labels: true,
+                    // Kategori wisata
+                    wisataAlam: true,
+                    wisataBudaya: true,
+                    wisataBuatan: true,
+                    wisataReligious: true,
                 },
                 layerGroups: {
                     kecamatan: null,
                     kelurahan: null,
                     objekWisata: null,
                     fasilitas: null,
+                    // Kategori wisata
+                    wisataAlam: null,
+                    wisataBudaya: null,
+                    wisataBuatan: null,
+                    wisataReligious: null,
                 },
                 labelLayers: {
                     kecamatan: null,
@@ -355,6 +437,12 @@
                     this.layerGroups.kelurahan = L.layerGroup().addTo(this.map);
                     this.layerGroups.objekWisata = L.layerGroup().addTo(this.map);
                     this.layerGroups.fasilitas = L.layerGroup().addTo(this.map);
+
+                    // Layer groups untuk kategori wisata
+                    this.layerGroups.wisataAlam = L.layerGroup().addTo(this.map);
+                    this.layerGroups.wisataBudaya = L.layerGroup().addTo(this.map);
+                    this.layerGroups.wisataBuatan = L.layerGroup().addTo(this.map);
+                    this.layerGroups.wisataReligious = L.layerGroup().addTo(this.map);
 
                     this.labelLayers.kecamatan = L.layerGroup();
                     this.labelLayers.kelurahan = L.layerGroup();
@@ -402,6 +490,18 @@
                             }
                         }
                     });
+                },
+
+                toggleWisataKategori(kategori) {
+                    const layer = this.layerGroups['wisata' + kategori.charAt(0).toUpperCase() + kategori.slice(1)];
+                    if (!layer) return;
+
+                    const layerName = 'wisata' + kategori.charAt(0).toUpperCase() + kategori.slice(1);
+                    if (this.layers[layerName]) {
+                        layer.addTo(this.map);
+                    } else {
+                        this.map.removeLayer(layer);
+                    }
                 },
 
                 getCentroid(coords) {
@@ -577,23 +677,61 @@
                         const response = await fetch('/api/webgis/objek-wisatas');
                         const data = await response.json();
 
-                        const wisataIcon = L.divIcon({
-                            html: '<div class="bg-blue-500 text-white w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold shadow-lg">W</div>',
-                            className: '',
-                            iconSize: [32, 32],
-                            iconAnchor: [16, 16],
-                        });
+                        // Ikon berbeda untuk setiap kategori wisata
+                        const wisataIcons = {
+                            alam: L.divIcon({
+                                html: '<div class="bg-emerald-500 text-white w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold shadow-lg border-2 border-white">A</div>',
+                                className: '',
+                                iconSize: [32, 32],
+                                iconAnchor: [16, 16],
+                            }),
+                            budaya: L.divIcon({
+                                html: '<div class="bg-amber-500 text-white w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold shadow-lg border-2 border-white">B</div>',
+                                className: '',
+                                iconSize: [32, 32],
+                                iconAnchor: [16, 16],
+                            }),
+                            buatan: L.divIcon({
+                                html: '<div class="bg-blue-500 text-white w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold shadow-lg border-2 border-white">U</div>',
+                                className: '',
+                                iconSize: [32, 32],
+                                iconAnchor: [16, 16],
+                            }),
+                            religious: L.divIcon({
+                                html: '<div class="bg-purple-500 text-white w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold shadow-lg border-2 border-white">R</div>',
+                                className: '',
+                                iconSize: [32, 32],
+                                iconAnchor: [16, 16],
+                            }),
+                        };
 
-                        data.forEach(wisata => {
-                            const marker = L.marker([wisata.latitude, wisata.longitude], { icon: wisataIcon })
+                        data.forEach(wista => {
+                            const kategoriLower = (wista.kategori || '').toLowerCase();
+                            const icon = wisataIcons[kategoriLower] || wisataIcons.alam;
+                            const marker = L.marker([wista.latitude, wista.longitude], { icon: icon })
                                 .bindPopup(`
                                     <div class="p-2">
-                                        <h4 class="font-bold">${wisata.nama}</h4>
-                                        <p class="text-sm text-gray-600">${wisata.kategori_label}</p>
-                                        <p class="text-sm">${wisata.kelurahan}, ${wisata.kecamatan}</p>
+                                        <h4 class="font-bold">${wista.nama}</h4>
+                                        <p class="text-sm text-gray-600">${wista.kategori}</p>
+                                        <p class="text-sm">${wista.kelurahan}, ${wista.kecamatan}</p>
                                     </div>
                                 `);
+
+                            // Tambahkan ke layer group utama
                             marker.addTo(this.layerGroups.objekWisata);
+
+                            // Tambahkan ke layer group berdasarkan kategori
+                            const kategoriLayerMap = {
+                                'alam': 'wisataAlam',
+                                'budaya': 'wisataBudaya',
+                                'buatan': 'wisataBuatan',
+                                'religious': 'wisataReligious',
+                                'agrowisata': 'wisataBudaya', // Agrowisata menggunakan warna budaya
+                            };
+                            const kategoriLayer = kategoriLayerMap[kategoriLower];
+                            if (kategoriLayer && this.layerGroups[kategoriLayer]) {
+                                marker.addTo(this.layerGroups[kategoriLayer]);
+                            }
                         });
                     } catch (error) {
                         console.error('Error loading objek wisata markers:', error);
@@ -606,11 +744,11 @@
                         const data = await response.json();
 
                         const icons = {
-                            hotel: '<div class="bg-purple-500 text-white w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold shadow-lg">H</div>',
-                            restoran: '<div class="bg-orange-500 text-white w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold shadow-lg">R</div>',
-                            cafe: '<div class="bg-amber-600 text-white w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold shadow-lg">C</div>',
-                            guest_house: '<div class="bg-teal-500 text-white w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold shadow-lg">G</div>',
-                            homestay: '<div class="bg-pink-500 text-white w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold shadow-lg">S</div>',
+                            hotel: '<div class="bg-purple-500 text-white w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold shadow-lg border-2 border-white">H</div>',
+                            restoran: '<div class="bg-orange-500 text-white w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold shadow-lg border-2 border-white">R</div>',
+                            cafe: '<div class="bg-amber-600 text-white w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold shadow-lg border-2 border-white">C</div>',
+                            guest_house: '<div class="bg-teal-500 text-white w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold shadow-lg border-2 border-white">G</div>',
+                            homestay: '<div class="bg-pink-500 text-white w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold shadow-lg border-2 border-white">S</div>',
                         };
 
                         data.forEach(fas => {
