@@ -89,6 +89,8 @@ Route::middleware('auth')->group(function () {
     Route::prefix('clustering')->name('clustering.')->group(function () {
         Route::get('/', [KMeansController::class, 'index'])->name('index');
         Route::get('/statistics', [KMeansController::class, 'statistics'])->name('statistics');
+        Route::get('/evaluasi', [KMeansController::class, 'evaluasi'])->name('evaluasi');
+        Route::get('/scatter', [KMeansController::class, 'scatter'])->name('scatter');
         Route::get('/cara-kerja', fn () => view('pages.clustering.cara-kerja'))->name('cara-kerja');
 
         // Menjalankan & menghapus hasil clustering hanya boleh admin.

@@ -23,9 +23,10 @@ class RunClusteringRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'k' => ['sometimes', 'integer', 'min:2', 'max:10'],
+            'k' => ['sometimes', 'integer', 'min:2', 'max:3'],
             'max_iterations' => ['sometimes', 'integer', 'min:10', 'max:500'],
             'initialization' => ['sometimes', 'string', 'in:random,kmeans++'],
+            'n_init' => ['sometimes', 'integer', 'min:1', 'max:50'],
         ];
     }
 
@@ -38,10 +39,12 @@ class RunClusteringRequest extends FormRequest
     {
         return [
             'k.min' => 'Jumlah cluster minimal 2.',
-            'k.max' => 'Jumlah cluster maksimal 10.',
+            'k.max' => 'Jumlah cluster maksimal 3, karena label potensi hanya mengenal Tinggi, Sedang, dan Rendah. Gunakan menu Evaluasi Nilai K untuk menjajaki k lain tanpa menyimpan hasil.',
             'max_iterations.min' => 'Iterasi minimal 10.',
             'max_iterations.max' => 'Iterasi maksimal 500.',
             'initialization.in' => 'Metode inisialisasi tidak valid.',
+            'n_init.min' => 'Pengulangan inisialisasi minimal 1.',
+            'n_init.max' => 'Pengulangan inisialisasi maksimal 50.',
         ];
     }
 }

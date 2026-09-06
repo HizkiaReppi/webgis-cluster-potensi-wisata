@@ -14,6 +14,24 @@ use Illuminate\View\View;
 class DashboardController extends Controller
 {
     /**
+     * Ekspresi SQL skor gabungan per kelurahan: jumlah keempat nilai ternormalisasi.
+     * Dipakai untuk pemeringkatan karena `cluster_sum` bernilai sama bagi seluruh
+     * anggota klaster yang sama.
+     */
+    private const SKOR_KELURAHAN = '(njop_normalized + wisata_count_normalized + fasilitas_count_normalized + panjang_jalan_normalized)';
+
+    /**
+     * Skor gabungan satu kelurahan pada skala ternormalisasi (0-4).
+     */
+    private function skorKelurahan(ClusterResult $result): float
+    {
+        return (float) $result->njop_normalized
+            + (float) $result->wisata_count_normalized
+            + (float) $result->fasilitas_count_normalized
+            + (float) $result->panjang_jalan_normalized;
+    }
+
+    /**
      * Display dashboard page.
      */
     public function index(): View
@@ -29,16 +47,18 @@ class DashboardController extends Controller
             'total_cluster_rendah' => ClusterResult::where('potensi', 'rendah')->count(),
         ];
 
-        // Top kelurahan by cluster
+        // Peringkat kelurahan berpotensi tinggi.
+        // Diurutkan memakai skor per kelurahan, bukan cluster_sum: cluster_sum bernilai
+        // sama untuk seluruh anggota satu klaster sehingga urutannya tidak bermakna.
         $topKelurahan = ClusterResult::with(['kelurahan.kecamatan'])
             ->where('potensi', 'tinggi')
-            ->orderBy('cluster_sum', 'desc')
+            ->orderByRaw(self::SKOR_KELURAHAN.' desc')
             ->take(5)
             ->get()
             ->map(fn ($r) => [
                 'nama' => $r->kelurahan?->nama,
                 'kecamatan' => $r->kelurahan?->kecamatan?->nama,
-                'cluster_sum' => round($r->cluster_sum, 2),
+                'cluster_sum' => round($this->skorKelurahan($r), 2),
                 'njop_normalized' => $r->njop_normalized,
             ]);
 
@@ -120,15 +140,15 @@ class DashboardController extends Controller
             ];
         }
 
-        // 5. Kelurahan ranking by cluster sum (top 10)
+        // 5. Peringkat 10 kelurahan berdasarkan skor gabungan keempat variabel
         $topKelurahanByCluster = ClusterResult::with('kelurahan.kecamatan')
-            ->orderBy('cluster_sum', 'desc')
+            ->orderByRaw(self::SKOR_KELURAHAN.' desc')
             ->take(10)
             ->get()
             ->map(fn ($r) => [
                 'nama' => $r->kelurahan?->nama ?? 'Unknown',
                 'kecamatan' => $r->kelurahan?->kecamatan?->nama ?? 'Unknown',
-                'cluster_sum' => round($r->cluster_sum, 2),
+                'cluster_sum' => round($this->skorKelurahan($r), 2),
                 'potensi' => $r->potensi,
                 'njop' => round($r->njop_normalized * 100, 1),
                 'wisata' => $r->wisata_count,
