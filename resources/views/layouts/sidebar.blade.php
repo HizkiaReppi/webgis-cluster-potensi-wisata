@@ -196,6 +196,12 @@
                                                 x-show="$store.sidebar.isExpanded || $store.sidebar.isHovered || $store.sidebar.isMobileOpen"
                                                 class="menu-item-text flex items-center gap-2">
                                                 {{ $item['name'] }}
+                                                @if (!empty($item['badge']))
+                                                    <span
+                                                        class="ml-2 inline-flex items-center rounded-full bg-brand-500 px-2 py-0.5 text-xs font-semibold text-white">
+                                                        {{ $item['badge'] }}
+                                                    </span>
+                                                @endif
                                                 @if (!empty($item['new']))
                                                     <span
                                                         class="ml-2 inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold bg-brand-500 text-white">

@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\AksesibilitasController;
+use App\Http\Controllers\Admin\ContactMessageController;
 use App\Http\Controllers\Admin\FasilitasPendukungController;
 use App\Http\Controllers\Admin\KecamatanController;
 use App\Http\Controllers\Admin\KelurahanController;
@@ -28,7 +29,9 @@ Route::get('/about', [PublicController::class, 'about'])->name('about');
 
 // Contact Page
 Route::get('/contact', [PublicController::class, 'contact'])->name('contact');
-Route::post('/contact', [PublicController::class, 'submitContact'])->name('contact.submit');
+Route::post('/contact', [PublicController::class, 'submitContact'])
+    ->middleware('throttle:5,60')
+    ->name('contact.submit');
 
 // Contributors Page
 Route::get('/contributors', [PublicController::class, 'contributors'])->name('contributors');
@@ -82,13 +85,17 @@ Route::middleware('auth')->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
     Route::get('/dashboard/chart-data', [DashboardController::class, 'chartData'])->name('dashboard.chart-data');
 
-    // K-Means Clustering
+    // K-Means Clustering - read-only untuk semua user terautentikasi
     Route::prefix('clustering')->name('clustering.')->group(function () {
         Route::get('/', [KMeansController::class, 'index'])->name('index');
-        Route::post('/run', [KMeansController::class, 'run'])->name('run');
         Route::get('/statistics', [KMeansController::class, 'statistics'])->name('statistics');
-        Route::delete('/clear', [KMeansController::class, 'clear'])->name('clear');
         Route::get('/cara-kerja', fn () => view('pages.clustering.cara-kerja'))->name('cara-kerja');
+
+        // Menjalankan & menghapus hasil clustering hanya boleh admin.
+        Route::middleware('role:admin')->group(function () {
+            Route::post('/run', [KMeansController::class, 'run'])->name('run');
+            Route::delete('/clear', [KMeansController::class, 'clear'])->name('clear');
+        });
     });
 
     // Laporan / Reports
@@ -161,6 +168,12 @@ Route::middleware('auth')->group(function () {
         Route::put('/fasilitas-pendukung/{fasilitasPendukung}', [FasilitasPendukungController::class, 'update'])->name('fasilitas-pendukung.update');
         Route::delete('/fasilitas-pendukung/{fasilitasPendukung}', [FasilitasPendukungController::class, 'destroy'])->name('fasilitas-pendukung.destroy');
 
+        // Pesan Kontak
+        Route::get('/pesan', [ContactMessageController::class, 'index'])->name('contact-message.index');
+        Route::get('/pesan/data', [ContactMessageController::class, 'data'])->name('contact-message.data');
+        Route::get('/pesan/{contactMessage}', [ContactMessageController::class, 'show'])->name('contact-message.show');
+        Route::delete('/pesan/{contactMessage}', [ContactMessageController::class, 'destroy'])->name('contact-message.destroy');
+
         // Aksesibilitas
         Route::get('/aksesibilitas', [AksesibilitasController::class, 'index'])->name('aksesibilitas.index');
         Route::get('/aksesibilitas/data', [AksesibilitasController::class, 'data'])->name('aksesibilitas.data');
@@ -170,17 +183,6 @@ Route::middleware('auth')->group(function () {
         Route::put('/aksesibilitas/{aksesibilitas}', [AksesibilitasController::class, 'update'])->name('aksesibilitas.update');
         Route::delete('/aksesibilitas/{aksesibilitas}', [AksesibilitasController::class, 'destroy'])->name('aksesibilitas.destroy');
     });
-});
-
-/*
-|--------------------------------------------------------------------------
-| Investor Routes (Role: admin or investor)
-|--------------------------------------------------------------------------
-*/
-
-Route::middleware('auth')->group(function () {
-    // Investor can access clustering results and reports (read-only, views only)
-    // The admin routes above handle all modifications
 });
 
 /*

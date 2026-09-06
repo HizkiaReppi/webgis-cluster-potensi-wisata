@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\StoreContactMessageRequest;
 use App\Models\ClusterResult;
+use App\Models\ContactMessage;
 use App\Models\FasilitasPendukung;
 use App\Models\Kecamatan;
 use App\Models\Kelurahan;
@@ -58,10 +60,19 @@ class PublicController extends Controller
         return view('pages.terms-of-service');
     }
 
-    public function submitContact(): RedirectResponse
+    /**
+     * Simpan pesan kontak dari pengunjung.
+     */
+    public function submitContact(StoreContactMessageRequest $request): RedirectResponse
     {
-        // In production, you would send email or store in database
-        // For now, just redirect back with success message
+        ContactMessage::create([
+            'nama' => $request->validated('name'),
+            'email' => $request->validated('email'),
+            'subjek' => $request->validated('subject'),
+            'pesan' => $request->validated('message'),
+            'ip_address' => $request->ip(),
+        ]);
+
         return redirect()->back()->with('success', 'Terima kasih! Pesan Anda telah diterima. Kami akan segera menghubungi Anda.');
     }
 }

@@ -66,41 +66,68 @@
                             </div>
                         @endif
 
+                        @if($errors->any())
+                            <div class="p-4 mb-6 bg-red-50 border border-red-200 rounded-xl">
+                                <div class="flex items-start gap-3">
+                                    <svg class="w-5 h-5 text-[#E53935] shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                    </svg>
+                                    <div>
+                                        <p class="text-sm font-semibold text-[#E53935]">Pesan belum terkirim</p>
+                                        <ul class="mt-1 space-y-0.5 text-sm text-[#4B5563]">
+                                            @foreach($errors->all() as $error)
+                                                <li>{{ $error }}</li>
+                                            @endforeach
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                        @endif
+
+                        {{-- Kolom umpan anti-spam: disembunyikan dari pengguna, hanya bot yang mengisinya. --}}
+                        <div class="hidden" aria-hidden="true">
+                            <label for="website">Website</label>
+                            <input type="text" id="website" name="website" tabindex="-1" autocomplete="off">
+                        </div>
+
                         <!-- Name -->
                         <div>
                             <label for="name" class="block text-sm font-medium text-[#111827] mb-2">Nama Lengkap</label>
-                            <input type="text" id="name" name="name" required
-                                   class="w-full px-4 py-3.5 rounded-xl border border-[#E5E7EB] bg-white text-[#111827] focus:ring-2 focus:ring-[#2E7D32] focus:border-transparent transition-all placeholder:text-[#9CA3AF]"
+                            <input type="text" id="name" name="name" required value="{{ old('name') }}"
+                                   class="w-full px-4 py-3.5 rounded-xl border bg-white text-[#111827] focus:ring-2 focus:ring-[#2E7D32] focus:border-transparent transition-all placeholder:text-[#9CA3AF] @error('name') border-[#E53935] @else border-[#E5E7EB] @enderror"
                                    placeholder="Masukkan nama lengkap Anda">
+                            @error('name')<p class="mt-1.5 text-xs text-[#E53935]">{{ $message }}</p>@enderror
                         </div>
 
                         <!-- Email -->
                         <div>
                             <label for="email" class="block text-sm font-medium text-[#111827] mb-2">Alamat Email</label>
-                            <input type="email" id="email" name="email" required
-                                   class="w-full px-4 py-3.5 rounded-xl border border-[#E5E7EB] bg-white text-[#111827] focus:ring-2 focus:ring-[#2E7D32] focus:border-transparent transition-all placeholder:text-[#9CA3AF]"
+                            <input type="email" id="email" name="email" required value="{{ old('email') }}"
+                                   class="w-full px-4 py-3.5 rounded-xl border bg-white text-[#111827] focus:ring-2 focus:ring-[#2E7D32] focus:border-transparent transition-all placeholder:text-[#9CA3AF] @error('email') border-[#E53935] @else border-[#E5E7EB] @enderror"
                                    placeholder="nama@email.com">
+                            @error('email')<p class="mt-1.5 text-xs text-[#E53935]">{{ $message }}</p>@enderror
                         </div>
 
                         <!-- Subject -->
                         <div>
                             <label for="subject" class="block text-sm font-medium text-[#111827] mb-2">Subjek</label>
                             <select id="subject" name="subject" required
-                                    class="w-full px-4 py-3.5 rounded-xl border border-[#E5E7EB] bg-white text-[#111827] focus:ring-2 focus:ring-[#2E7D32] focus:border-transparent transition-all">
+                                    class="w-full px-4 py-3.5 rounded-xl border bg-white text-[#111827] focus:ring-2 focus:ring-[#2E7D32] focus:border-transparent transition-all @error('subject') border-[#E53935] @else border-[#E5E7EB] @enderror">
                                 <option value="">Pilih subjek</option>
-                                <option value="informasi">Informasi Investasi</option>
-                                <option value="kerjasama">Kerjasama</option>
-                                <option value="teknis">Masalah Teknis</option>
-                                <option value="lainnya">Lainnya</option>
+                                @foreach(\App\Models\ContactMessage::subjekOptions() as $nilai => $label)
+                                    <option value="{{ $nilai }}" @selected(old('subject') === $nilai)>{{ $label }}</option>
+                                @endforeach
                             </select>
+                            @error('subject')<p class="mt-1.5 text-xs text-[#E53935]">{{ $message }}</p>@enderror
                         </div>
 
                         <!-- Message -->
                         <div>
                             <label for="message" class="block text-sm font-medium text-[#111827] mb-2">Pesan</label>
                             <textarea id="message" name="message" rows="5" required
-                                      class="w-full px-4 py-3.5 rounded-xl border border-[#E5E7EB] bg-white text-[#111827] focus:ring-2 focus:ring-[#2E7D32] focus:border-transparent transition-all resize-none placeholder:text-[#9CA3AF]"
-                                      placeholder="Tulis pesan Anda di sini..."></textarea>
+                                      class="w-full px-4 py-3.5 rounded-xl border bg-white text-[#111827] focus:ring-2 focus:ring-[#2E7D32] focus:border-transparent transition-all resize-none placeholder:text-[#9CA3AF] @error('message') border-[#E53935] @else border-[#E5E7EB] @enderror"
+                                      placeholder="Tulis pesan Anda di sini...">{{ old('message') }}</textarea>
+                            @error('message')<p class="mt-1.5 text-xs text-[#E53935]">{{ $message }}</p>@enderror
                         </div>
 
                         <!-- Submit -->
