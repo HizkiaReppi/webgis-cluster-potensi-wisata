@@ -53,7 +53,7 @@
                 columns: [
                     { data: null, name: 'row_num', render: function(data, type, row, meta) {
                         return meta.row + meta.settings._iDisplayStart + 1;
-                    }, orderable: false },
+                    }, orderable: false, searchable: false },
                     { data: 'kecamatan', name: 'kecamatan.nama' },
                     { data: 'nama', name: 'nama' },
                     { data: 'actions', name: 'actions', orderable: false, searchable: false },

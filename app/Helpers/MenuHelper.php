@@ -10,7 +10,7 @@ class MenuHelper
     public static function getMenuGroups(): array
     {
         $user = auth()->user();
-        $isAdmin = $user && $user->role === 'admin';
+        $isAdmin = $user?->isAdmin() ?? false;
 
         $groups = [];
 

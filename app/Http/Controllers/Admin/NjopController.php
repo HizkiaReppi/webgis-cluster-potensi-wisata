@@ -35,6 +35,11 @@ class NjopController extends Controller
         return DataTables::of($query)
             ->addColumn('kelurahan', fn (Njop $njop) => $njop->kelurahan?->nama.', '.$njop->kelurahan?->kecamatan?->nama)
             ->addColumn('formatted_nir', fn (Njop $njop) => $njop->formatted_nir)
+            ->filterColumn('kelurahan', fn ($query, string $keyword) => $query->whereHas(
+                'kelurahan',
+                fn ($kel) => $kel->where('nama', 'like', "%{$keyword}%")
+                    ->orWhereHas('kecamatan', fn ($kec) => $kec->where('nama', 'like', "%{$keyword}%"))
+            ))
             ->addColumn('actions', fn (Njop $njop) => view('components.tables.actions', [
                 'id' => $njop->id,
                 'resource' => 'njop',

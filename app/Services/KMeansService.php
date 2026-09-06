@@ -26,7 +26,8 @@ class KMeansService
      */
     public function run(int $k = 3, int $maxIterations = 100, string $initialization = 'kmeans++'): array
     {
-        // Set random seed for reproducibility (same as sklearn random_state=42)
+        // Seed tetap agar hasil dapat direproduksi. Catatan: ini menyetel Mersenne Twister milik PHP,
+        // yang menghasilkan barisan acak berbeda dari numpy random_state=42 pada sklearn.
         $this->setRandomSeed();
 
         // 1. Get clustering data
@@ -48,10 +49,10 @@ class KMeansService
         $stats = $this->normalizer->getStats($dataArray, $this->featureColumns);
         $normalized = $this->normalizer->minMaxNormalize($dataArray, $this->featureColumns);
 
-        // 4. Initialize centroids using K-Means++ (same as sklearn default n_init=10)
+        // 4. Inisialisasi centroid dengan K-Means++ (satu kali percobaan; belum ada n_init seperti sklearn)
         $centroids = $this->initializeKMeansPlusPlus($normalized, $k);
 
-        // 5. Run K-Means iterations (same as sklearn max_iter=300)
+        // 5. Iterasi K-Means sampai konvergen atau mencapai batas iterasi
         $assignments = [];
         $iteration = 0;
         $converged = false;

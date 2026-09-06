@@ -32,6 +32,12 @@ class ObjekWisataController extends Controller
         return DataTables::of($query)
             ->addColumn('kelurahan', fn (ObjekWisata $ow) => $ow->kelurahan?->nama.', '.$ow->kelurahan?->kecamatan?->nama)
             ->addColumn('kategori_label', fn (ObjekWisata $ow) => $ow->kategori_label)
+            ->filterColumn('kelurahan', fn ($query, string $keyword) => $query->whereHas(
+                'kelurahan',
+                fn ($kel) => $kel->where('nama', 'like', "%{$keyword}%")
+                    ->orWhereHas('kecamatan', fn ($kec) => $kec->where('nama', 'like', "%{$keyword}%"))
+            ))
+            ->filterColumn('kategori', fn ($query, string $keyword) => $query->where('kategori', 'like', "%{$keyword}%"))
             ->addColumn('actions', fn (ObjekWisata $ow) => view('components.tables.actions', [
                 'id' => $ow->id,
                 'resource' => 'objek-wisata',

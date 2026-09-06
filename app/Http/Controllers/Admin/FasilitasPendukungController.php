@@ -33,6 +33,12 @@ class FasilitasPendukungController extends Controller
             ->addColumn('kelurahan', fn (FasilitasPendukung $fp) => $fp->kelurahan?->nama.', '.$fp->kelurahan?->kecamatan?->nama)
             ->addColumn('jenis_label', fn (FasilitasPendukung $fp) => $fp->jenis_label)
             ->addColumn('icon', fn (FasilitasPendukung $fp) => $fp->icon)
+            ->filterColumn('kelurahan', fn ($query, string $keyword) => $query->whereHas(
+                'kelurahan',
+                fn ($kel) => $kel->where('nama', 'like', "%{$keyword}%")
+                    ->orWhereHas('kecamatan', fn ($kec) => $kec->where('nama', 'like', "%{$keyword}%"))
+            ))
+            ->filterColumn('jenis', fn ($query, string $keyword) => $query->where('jenis', 'like', "%{$keyword}%"))
             ->addColumn('actions', fn (FasilitasPendukung $fp) => view('components.tables.actions', [
                 'id' => $fp->id,
                 'resource' => 'fasilitas-pendukung',

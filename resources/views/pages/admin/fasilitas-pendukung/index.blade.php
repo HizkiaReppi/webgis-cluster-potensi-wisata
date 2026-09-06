@@ -58,10 +58,10 @@
                 columns: [
                     { data: null, name: 'row_num', render: function(data, type, row, meta) {
                         return meta.row + meta.settings._iDisplayStart + 1;
-                    }, orderable: false },
+                    }, orderable: false, searchable: false },
                     { data: 'nama', name: 'nama' },
-                    { data: 'jenis_label', name: 'jenis', orderable: false, searchable: false },
-                    { data: 'kelurahan', name: 'kelurahan', orderable: false, searchable: false },
+                    { data: 'jenis_label', name: 'jenis', orderable: false },
+                    { data: 'kelurahan', name: 'kelurahan', orderable: false },
                     { data: 'actions', name: 'actions', orderable: false, searchable: false },
                 ],
                 pageLength: 10,

@@ -4,7 +4,10 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\RunClusteringRequest;
 use App\Models\ClusterResult;
+use App\Models\Kecamatan;
+use App\Models\Kelurahan;
 use App\Services\KMeansService;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -27,6 +30,7 @@ class KMeansController extends Controller
         return view('pages.clustering.index', [
             'statistics' => $statistics,
             'hasClusterResults' => $hasClusterResults,
+            'kecamatans' => Kecamatan::orderBy('nama')->get(['id', 'nama']),
         ]);
     }
 
@@ -65,14 +69,21 @@ class KMeansController extends Controller
             $query->where('potensi', $request->potensi);
         }
 
-        // Search by nama kelurahan
-        $searchValue = $request->input('search');
-        if ($searchValue && is_string($searchValue)) {
-            $query->whereHas('kelurahan', fn ($q) => $q->where('nama', 'like', '%'.$searchValue.'%'));
+        // Search by nama kelurahan / kecamatan.
+        // DataTables mengirim kata kunci sebagai search[value], bukan search.
+        $searchValue = $request->input('search.value') ?? $request->input('search');
+
+        if (is_string($searchValue) && $searchValue !== '') {
+            $query->whereHas('kelurahan', fn ($q) => $q
+                ->where('nama', 'like', '%'.$searchValue.'%')
+                ->orWhereHas('kecamatan', fn ($kec) => $kec->where('nama', 'like', '%'.$searchValue.'%'))
+            );
         }
 
         $recordsTotal = ClusterResult::count();
         $recordsFiltered = $query->count();
+
+        $this->applySorting($query, $request);
 
         // DataTables server-side pagination
         $start = (int) $request->start;
@@ -82,7 +93,7 @@ class KMeansController extends Controller
             $query->skip($start)->take($length);
         }
 
-        $results = $query->orderBy('cluster_number', 'asc')->get();
+        $results = $query->get();
 
         return response()->json([
             'draw' => (int) $request->draw,
@@ -103,6 +114,58 @@ class KMeansController extends Controller
                 'color' => $cr->cluster_color,
             ]),
         ]);
+    }
+
+    /**
+     * Terapkan pengurutan server-side dari DataTables.
+     *
+     * Kolom relasi diurutkan lewat subquery agar tidak perlu join manual.
+     *
+     * @param  Builder<ClusterResult>  $query
+     */
+    private function applySorting(Builder $query, Request $request): void
+    {
+        $sortableColumns = [
+            'njop' => 'njop_raw',
+            'njop_raw' => 'njop_raw',
+            'wisata_count' => 'wisata_count',
+            'fasilitas_count' => 'fasilitas_count',
+            'panjang_jalan' => 'panjang_jalan_raw',
+            'cluster' => 'cluster_number',
+            'potensi' => 'potensi',
+        ];
+
+        $orderColumnIndex = $request->input('order.0.column');
+        $direction = $request->input('order.0.dir') === 'desc' ? 'desc' : 'asc';
+        $columnName = $request->input("columns.{$orderColumnIndex}.name");
+
+        if ($columnName === 'kelurahan') {
+            $query->orderBy(
+                Kelurahan::select('nama')->whereColumn('kelurahans.id', 'cluster_results.kelurahan_id'),
+                $direction
+            );
+
+            return;
+        }
+
+        if ($columnName === 'kecamatan') {
+            $query->orderBy(
+                Kelurahan::select('kecamatans.nama')
+                    ->join('kecamatans', 'kecamatans.id', '=', 'kelurahans.kecamatan_id')
+                    ->whereColumn('kelurahans.id', 'cluster_results.kelurahan_id'),
+                $direction
+            );
+
+            return;
+        }
+
+        if (isset($sortableColumns[$columnName])) {
+            $query->orderBy($sortableColumns[$columnName], $direction);
+
+            return;
+        }
+
+        $query->orderBy('cluster_number', 'asc');
     }
 
     /**

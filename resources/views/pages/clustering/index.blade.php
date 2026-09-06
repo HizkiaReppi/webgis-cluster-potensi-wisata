@@ -71,7 +71,24 @@
                     </a>
                 </div>
 
-                <form action="{{ route('clustering.run') }}" method="POST" id="runForm">
+                @unless(auth()->user()?->isAdmin())
+                    <div class="mb-4 rounded-lg bg-blue-50 p-4 dark:bg-blue-500/10">
+                        <h4 class="mb-1 font-medium text-blue-800 dark:text-blue-400">Mode Baca</h4>
+                        <p class="mb-3 text-sm text-blue-700 dark:text-blue-300">
+                            Anda dapat menelaah hasil clustering, namun hanya administrator yang dapat menjalankan
+                            ulang atau menghapus analisis.
+                        </p>
+                        <h4 class="mb-2 font-medium text-blue-800 dark:text-blue-400">Variabel Analisis:</h4>
+                        <ul class="space-y-1 text-sm text-blue-700 dark:text-blue-300">
+                            <li>• NJOP (Nilai Indikasi Rata-rata)</li>
+                            <li>• Jumlah Objek Wisata</li>
+                            <li>• Jumlah Fasilitas Pendukung</li>
+                            <li>• Panjang Jalan (KM)</li>
+                        </ul>
+                    </div>
+                @endunless
+
+                <form action="{{ route('clustering.run') }}" method="POST" id="runForm" @unless(auth()->user()?->isAdmin()) class="hidden" @endunless>
                     @csrf
                     <div class="mb-4">
                         <label for="k" class="block mb-2 text-sm font-medium text-gray-700 dark:text-gray-300">
@@ -121,7 +138,7 @@
                     </button>
                 </form>
 
-                @if($hasClusterResults)
+                @if($hasClusterResults && auth()->user()?->isAdmin())
                     <button type="button" onclick="confirmDeleteClustering()"
                             class="w-full mt-3 px-4 py-2.5 bg-red-500 text-white rounded-lg hover:bg-red-600 transition-colors font-medium flex items-center justify-center gap-2">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -148,6 +165,9 @@
                     <div class="flex gap-4 mb-4">
                         <select id="filter-kecamatan" class="rounded-lg border border-gray-300 px-3 py-2 text-sm dark:border-gray-700 dark:bg-gray-800">
                             <option value="">Semua Kecamatan</option>
+                            @foreach($kecamatans as $kecamatan)
+                                <option value="{{ $kecamatan->id }}">{{ $kecamatan->nama }}</option>
+                            @endforeach
                         </select>
                         <select id="filter-potensi" class="rounded-lg border border-gray-300 px-3 py-2 text-sm dark:border-gray-700 dark:bg-gray-800">
                             <option value="">Semua Potensi</option>
@@ -276,9 +296,9 @@
                         }
                     },
                     columns: [
-                        { data: 'kelurahan', name: 'kelurahan.nama' },
-                        { data: 'kecamatan', name: 'kelurahan.kecamatan.nama' },
-                        { data: 'njop', name: 'njop_raw', render: function(data) { return 'Rp ' + Number(data).toLocaleString('id-ID'); } },
+                        { data: 'kelurahan', name: 'kelurahan' },
+                        { data: 'kecamatan', name: 'kecamatan' },
+                        { data: 'njop', name: 'njop', render: function(data) { return 'Rp ' + Number(data).toLocaleString('id-ID'); } },
                         { data: 'wisata_count', name: 'wisata_count' },
                         { data: 'fasilitas_count', name: 'fasilitas_count' },
                         { data: 'potensi_label', name: 'potensi', render: function(data, type, row) {

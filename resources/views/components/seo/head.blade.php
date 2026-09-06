@@ -9,7 +9,8 @@ $locale = $locale ?? 'id_ID';
 <meta name="description" content="{{ $description ?? '' }}">
 <meta name="keywords" content="{{ $keywords ?? '' }}">
 <meta name="author" content="GITA - Geographic Investment Tourism Analytics">
-<meta name="robots" content="{{ !empty($index) ? 'index, follow' : 'noindex, nofollow' }}">
+{{-- Halaman publik diindeks secara default; kirim :noindex="true" untuk mengecualikan satu halaman. --}}
+<meta name="robots" content="{{ !empty($noindex) ? 'noindex, nofollow' : 'index, follow' }}">
 <meta name="language" content="Indonesian">
 <meta name="revisit-after" content="7 days">
 <meta name="theme-color" content="#2E7D32">

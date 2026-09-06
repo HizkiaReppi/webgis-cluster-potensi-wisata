@@ -32,6 +32,12 @@ class AksesibilitasController extends Controller
         return DataTables::of($query)
             ->addColumn('kelurahan', fn (Aksesibilitas $a) => $a->kelurahan?->nama.', '.$a->kelurahan?->kecamatan?->nama)
             ->addColumn('kondisi_label', fn (Aksesibilitas $a) => $a->kondisi_label)
+            ->filterColumn('kelurahan', fn ($query, string $keyword) => $query->whereHas(
+                'kelurahan',
+                fn ($kel) => $kel->where('nama', 'like', "%{$keyword}%")
+                    ->orWhereHas('kecamatan', fn ($kec) => $kec->where('nama', 'like', "%{$keyword}%"))
+            ))
+            ->filterColumn('kondisi', fn ($query, string $keyword) => $query->where('kondisi', 'like', "%{$keyword}%"))
             ->addColumn('actions', fn (Aksesibilitas $a) => view('components.tables.actions', [
                 'id' => $a->id,
                 'resource' => 'aksesibilitas',
