@@ -9,6 +9,7 @@ use App\Models\FasilitasPendukung;
 use App\Models\Kelurahan;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\View\View;
 use Yajra\DataTables\Facades\DataTables;
 
@@ -19,15 +20,29 @@ class FasilitasPendukungController extends Controller
      */
     public function index(): View
     {
-        return view('pages.admin.fasilitas-pendukung.index');
+        return view('pages.admin.fasilitas-pendukung.index', [
+            'kelurahans' => Kelurahan::with('kecamatan')->orderBy('nama')->get(),
+            'opsiJenis' => array_keys(FasilitasPendukung::jenisOptions()),
+        ]);
     }
 
     /**
      * Get fasilitas pendukung data for DataTables.
      */
-    public function data(): JsonResponse
+    public function data(Request $request): JsonResponse
     {
         $query = FasilitasPendukung::with('kelurahan.kecamatan');
+
+        // Penyaring dari dropdown di halaman daftar.
+        $query->when(
+            $request->filled('kelurahan_id'),
+            fn ($q) => $q->where('kelurahan_id', $request->input('kelurahan_id'))
+        );
+
+        $query->when(
+            $request->filled('jenis'),
+            fn ($q) => $q->where('jenis', $request->input('jenis'))
+        );
 
         return DataTables::of($query)
             ->addColumn('kelurahan', fn (FasilitasPendukung $fp) => $fp->kelurahan?->nama.', '.$fp->kelurahan?->kecamatan?->nama)

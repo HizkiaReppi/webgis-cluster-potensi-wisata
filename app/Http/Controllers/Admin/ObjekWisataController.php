@@ -9,6 +9,7 @@ use App\Models\Kelurahan;
 use App\Models\ObjekWisata;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\View\View;
 use Yajra\DataTables\Facades\DataTables;
 
@@ -19,15 +20,29 @@ class ObjekWisataController extends Controller
      */
     public function index(): View
     {
-        return view('pages.admin.objek-wisata.index');
+        return view('pages.admin.objek-wisata.index', [
+            'kelurahans' => Kelurahan::with('kecamatan')->orderBy('nama')->get(),
+            'opsiKategori' => ObjekWisata::query()->select('kategori')->distinct()->whereNotNull('kategori')->orderBy('kategori')->pluck('kategori')->all(),
+        ]);
     }
 
     /**
      * Get objek wisata data for DataTables.
      */
-    public function data(): JsonResponse
+    public function data(Request $request): JsonResponse
     {
         $query = ObjekWisata::with('kelurahan.kecamatan');
+
+        // Penyaring dari dropdown di halaman daftar.
+        $query->when(
+            $request->filled('kelurahan_id'),
+            fn ($q) => $q->where('kelurahan_id', $request->input('kelurahan_id'))
+        );
+
+        $query->when(
+            $request->filled('kategori'),
+            fn ($q) => $q->where('kategori', $request->input('kategori'))
+        );
 
         return DataTables::of($query)
             ->addColumn('kelurahan', fn (ObjekWisata $ow) => $ow->kelurahan?->nama.', '.$ow->kelurahan?->kecamatan?->nama)

@@ -22,15 +22,29 @@ class NjopController extends Controller
      */
     public function index(): View
     {
-        return view('pages.admin.njop.index');
+        return view('pages.admin.njop.index', [
+            'kelurahans' => Kelurahan::with('kecamatan')->orderBy('nama')->get(),
+            'opsiZona' => Njop::query()->select('zona')->distinct()->whereNotNull('zona')->orderBy('zona')->pluck('zona')->all(),
+        ]);
     }
 
     /**
      * Get NJOP data for DataTables.
      */
-    public function data(): JsonResponse
+    public function data(Request $request): JsonResponse
     {
         $query = Njop::with('kelurahan.kecamatan');
+
+        // Penyaring dari dropdown di halaman daftar.
+        $query->when(
+            $request->filled('kelurahan_id'),
+            fn ($q) => $q->where('kelurahan_id', $request->input('kelurahan_id'))
+        );
+
+        $query->when(
+            $request->filled('zona'),
+            fn ($q) => $q->where('zona', $request->input('zona'))
+        );
 
         return DataTables::of($query)
             ->addColumn('kelurahan', fn (Njop $njop) => $njop->kelurahan?->nama.', '.$njop->kelurahan?->kecamatan?->nama)

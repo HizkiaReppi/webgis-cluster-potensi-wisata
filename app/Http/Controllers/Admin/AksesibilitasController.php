@@ -9,6 +9,7 @@ use App\Models\Aksesibilitas;
 use App\Models\Kelurahan;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\View\View;
 use Yajra\DataTables\Facades\DataTables;
 
@@ -19,15 +20,29 @@ class AksesibilitasController extends Controller
      */
     public function index(): View
     {
-        return view('pages.admin.aksesibilitas.index');
+        return view('pages.admin.aksesibilitas.index', [
+            'kelurahans' => Kelurahan::with('kecamatan')->orderBy('nama')->get(),
+            'opsiKondisi' => array_keys(Aksesibilitas::kondisiOptions()),
+        ]);
     }
 
     /**
      * Get aksesibilitas data for DataTables.
      */
-    public function data(): JsonResponse
+    public function data(Request $request): JsonResponse
     {
         $query = Aksesibilitas::with('kelurahan.kecamatan');
+
+        // Penyaring dari dropdown di halaman daftar.
+        $query->when(
+            $request->filled('kelurahan_id'),
+            fn ($q) => $q->where('kelurahan_id', $request->input('kelurahan_id'))
+        );
+
+        $query->when(
+            $request->filled('kondisi'),
+            fn ($q) => $q->where('kondisi', $request->input('kondisi'))
+        );
 
         return DataTables::of($query)
             ->addColumn('kelurahan', fn (Aksesibilitas $a) => $a->kelurahan?->nama.', '.$a->kelurahan?->kecamatan?->nama)
