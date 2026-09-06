@@ -29,6 +29,8 @@ class WebGISController extends Controller
             ->get();
 
         $featureDetails = $kelurahans->map(fn ($kel) => [
+            'id' => $kel->id,
+            'slug' => $kel->slug,
             'kelurahan' => $kel->nama,
             'kecamatan' => $kel->kecamatan?->nama,
             'njop' => $kel->njops->avg('nir'),

@@ -8,10 +8,15 @@ use App\Models\FasilitasPendukung;
 use App\Models\Kecamatan;
 use App\Models\Kelurahan;
 use App\Models\ObjekWisata;
+use App\Services\InvestmentRecommendationService;
 use Illuminate\Http\JsonResponse;
 
 class WebGISApiController extends Controller
 {
+    public function __construct(
+        private InvestmentRecommendationService $recommendations
+    ) {}
+
     /**
      * Get all kelurahan with GeoJSON for map display.
      */
@@ -160,5 +165,15 @@ class WebGISApiController extends Controller
             'fasilitas_count' => $cr->fasilitas_count,
             'panjang_jalan' => $cr->panjang_jalan_raw,
         ]));
+    }
+
+    /**
+     * Get investment recommendation for a single kelurahan.
+     */
+    public function rekomendasi(Kelurahan $kelurahan): JsonResponse
+    {
+        return response()->json(
+            $this->recommendations->forKelurahan($kelurahan)
+        );
     }
 }

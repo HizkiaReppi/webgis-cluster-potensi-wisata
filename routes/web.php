@@ -47,6 +47,7 @@ Route::prefix('api/webgis')->group(function () {
     Route::get('/objek-wisatas', [WebGISApiController::class, 'objekWisatas']);
     Route::get('/fasilitas-pendukungs', [WebGISApiController::class, 'fasilitasPendukungs']);
     Route::get('/clustering-results', [WebGISApiController::class, 'clusteringResults']);
+    Route::get('/rekomendasi/{kelurahan}', [WebGISApiController::class, 'rekomendasi'])->name('webgis.rekomendasi');
 });
 
 // Clustering Results - Public API for DataTables
