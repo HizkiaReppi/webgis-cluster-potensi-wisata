@@ -6,11 +6,15 @@ Allow: /
 Allow: /about
 Allow: /contact
 Allow: /webgis
+Allow: /peringkat
+Allow: /bandingkan
+Allow: /kelurahan/
 
 Disallow: /admin/
-Disallow: /dashboard/
+Disallow: /dashboard
+Disallow: /clustering
+Disallow: /laporan
 Disallow: /login
-Disallow: /register
 Disallow: /api/
 
 # Sitemap

@@ -9,9 +9,11 @@ use App\Http\Controllers\Admin\NjopController;
 use App\Http\Controllers\Admin\ObjekWisataController;
 use App\Http\Controllers\Api\WebGISApiController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\KelurahanProfileController;
 use App\Http\Controllers\KMeansController;
 use App\Http\Controllers\LaporanController;
 use App\Http\Controllers\PublicController;
+use App\Http\Controllers\SitemapController;
 use App\Http\Controllers\WebGISController;
 use Illuminate\Support\Facades\Route;
 
@@ -42,6 +44,16 @@ Route::get('/terms-of-service', [PublicController::class, 'termsOfService'])->na
 
 // WebGIS - Public access
 Route::get('/webgis', [WebGISController::class, 'index'])->name('webgis');
+
+// Sitemap dinamis (mencakup seluruh halaman profil kelurahan)
+Route::get('/sitemap.xml', [SitemapController::class, 'index'])->name('sitemap');
+
+// Profil investasi per kelurahan - publik & dapat diindeks mesin pencari
+Route::get('/peringkat', [KelurahanProfileController::class, 'peringkat'])->name('kelurahan.peringkat');
+Route::get('/bandingkan', [KelurahanProfileController::class, 'bandingkan'])->name('kelurahan.bandingkan');
+// Binding slug hanya di sini; route admin dan API WebGIS tetap memakai id.
+Route::get('/kelurahan/{kelurahan:slug}', [KelurahanProfileController::class, 'show'])->name('kelurahan.show');
+Route::get('/kelurahan/{kelurahan:slug}/pdf', [KelurahanProfileController::class, 'pdf'])->name('kelurahan.pdf');
 
 // API for WebGIS
 Route::prefix('api/webgis')->group(function () {

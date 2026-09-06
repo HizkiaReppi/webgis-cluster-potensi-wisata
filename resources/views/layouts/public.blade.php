@@ -129,6 +129,9 @@
                     <a href="{{ route('home') }}" class="text-sm font-medium hover:text-[#2E7D32] transition-colors {{ request()->routeIs('home') ? 'text-[#2E7D32]' : 'text-[#4B5563]' }}" aria-current="{{ request()->routeIs('home') ? 'page' : 'false' }}">
                         Beranda
                     </a>
+                    <a href="{{ route('kelurahan.peringkat') }}" class="text-sm font-medium hover:text-[#2E7D32] transition-colors {{ request()->routeIs('kelurahan.*') ? 'text-[#2E7D32]' : 'text-[#4B5563]' }}" aria-current="{{ request()->routeIs('kelurahan.*') ? 'page' : 'false' }}">
+                        Peringkat
+                    </a>
                     <a href="{{ route('about') }}" class="text-sm font-medium hover:text-[#2E7D32] transition-colors {{ request()->routeIs('about') ? 'text-[#2E7D32]' : 'text-[#4B5563]' }}" aria-current="{{ request()->routeIs('about') ? 'page' : 'false' }}">
                         Tentang
                     </a>
@@ -161,6 +164,7 @@
         <div x-data="{ mobileMenuOpen: false }" x-show="mobileMenuOpen" x-transition id="mobile-menu" class="md:hidden bg-white border-t border-[#E5E7EB]" role="menu">
             <div class="px-4 py-4 space-y-3">
                 <a href="{{ route('home') }}" class="block py-2 text-sm font-medium text-[#4B5563] hover:text-[#2E7D32]" role="menuitem">Beranda</a>
+                <a href="{{ route('kelurahan.peringkat') }}" class="block py-2 text-sm font-medium text-[#4B5563] hover:text-[#2E7D32]" role="menuitem">Peringkat</a>
                 <a href="{{ route('about') }}" class="block py-2 text-sm font-medium text-[#4B5563] hover:text-[#2E7D32]" role="menuitem">Tentang</a>
                 <a href="{{ route('contact') }}" class="block py-2 text-sm font-medium text-[#4B5563] hover:text-[#2E7D32]" role="menuitem">Kontak</a>
                 <div class="pt-3 border-t border-[#E5E7EB]">
@@ -223,6 +227,8 @@
                         <li><a href="{{ route('about') }}" class="text-[#9CA3AF] hover:text-[#2E7D32] transition-colors">Tentang</a></li>
                         <li><a href="{{ route('contact') }}" class="text-[#9CA3AF] hover:text-[#2E7D32] transition-colors">Kontak</a></li>
                         <li><a href="{{ route('webgis') }}" class="text-[#9CA3AF] hover:text-[#2E7D32] transition-colors">WebGIS</a></li>
+                        <li><a href="{{ route('kelurahan.peringkat') }}" class="text-[#9CA3AF] hover:text-[#2E7D32] transition-colors">Peringkat Kelurahan</a></li>
+                        <li><a href="{{ route('kelurahan.bandingkan') }}" class="text-[#9CA3AF] hover:text-[#2E7D32] transition-colors">Bandingkan Kelurahan</a></li>
                     </ul>
                 </div>
 
@@ -273,7 +279,6 @@
         Skip to main content
     </a>
 
-    <!-- Alpine.js -->
-    <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    @stack('scripts')
 </body>
 </html>

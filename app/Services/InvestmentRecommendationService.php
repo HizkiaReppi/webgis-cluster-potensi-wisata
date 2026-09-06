@@ -250,8 +250,12 @@ class InvestmentRecommendationService
      */
     public function analyze(array $target, array $population): array
     {
+        // Dihitung sekali lalu dipakai bersama, agar skor dan peringkat di sini
+        // selalu identik dengan yang dihasilkan rankAll().
+        $skorPopulasi = $this->hitungSkorPopulasi($population);
+
         $indikator = $this->buildIndikator($target, $population);
-        $skor = $this->buildSkor($target, $indikator, $population);
+        $skor = $this->buildSkor($target, $population, $skorPopulasi);
         $sektor = $this->buildSektor($target, $indikator);
         $benchmark = $this->buildBenchmark($target, $population);
 
@@ -369,19 +373,26 @@ class InvestmentRecommendationService
      * @param  array<int, array<string, mixed>>  $population
      * @return array<string, mixed>
      */
-    private function buildSkor(array $target, array $indikator, array $population): array
+    private function buildSkor(array $target, array $population, array $skorPopulasi): array
     {
-        $komposit = $this->skorKomposit($indikator);
-        $klaster = self::SKOR_KLASTER[$target['potensi']] ?? 0.0;
-        $total = $target['potensi'] === null
-            ? $komposit
-            : (self::BOBOT_KLASTER * $klaster) + ((1 - self::BOBOT_KLASTER) * $komposit);
+        $milikTarget = null;
+        foreach ($skorPopulasi as $item) {
+            if ($item['baris']['id'] === ($target['id'] ?? null)) {
+                $milikTarget = $item;
+                break;
+            }
+        }
 
-        $semua = array_map(fn (array $row) => $this->skorTotalUntuk($row, $population), $population);
-        rsort($semua);
+        // Kelurahan di luar populasi (misalnya belum punya hasil clustering) dihitung tersendiri.
+        $milikTarget ??= $this->hitungSkorPopulasi([$target])[0];
+
+        $komposit = $milikTarget['skor_komposit'];
+        $klaster = $milikTarget['skor_klaster'];
+        $total = $milikTarget['skor_total'];
+
         $peringkat = 1;
-        foreach ($semua as $nilai) {
-            if ($nilai > $total + 0.0001) {
+        foreach ($skorPopulasi as $item) {
+            if ($item['skor_total'] > $total + 0.0001) {
                 $peringkat++;
             }
         }
@@ -397,46 +408,141 @@ class InvestmentRecommendationService
             'peringkat' => $peringkat,
             'dari' => count($population),
             'persentil' => count($population) > 1
-                ? round((1 - (($peringkat - 1) / (count($population) - 1))) * 100)
+                ? (int) round((1 - (($peringkat - 1) / (count($population) - 1))) * 100)
                 : 100,
         ];
     }
 
     /**
-     * Hitung skor total satu baris populasi (dipakai untuk pemeringkatan).
+     * Hitung skor indikator, komposit, dan skor total untuk setiap kelurahan
+     * dalam satu lintasan. Menjadi dasar bersama bagi pemeringkatan dan halaman peringkat.
      *
-     * @param  array<string, mixed>  $row
      * @param  array<int, array<string, mixed>>  $population
+     * @return array<int, array<string, mixed>>
      */
-    private function skorTotalUntuk(array $row, array $population): float
+    private function hitungSkorPopulasi(array $population): array
     {
-        $komposit = $this->skorKomposit($this->buildIndikatorRingkas($row, $population));
-
-        if ($row['potensi'] === null) {
-            return $komposit;
+        // Rentang tiap fitur dihitung sekali saja.
+        $rentang = [];
+        foreach (['njop', 'wisata_count', 'fasilitas_count', 'panjang_jalan'] as $fitur) {
+            $nilai = array_column($population, $fitur);
+            $rentang[$fitur] = ['min' => min($nilai), 'max' => max($nilai)];
         }
 
-        $klaster = self::SKOR_KLASTER[$row['potensi']] ?? 0.0;
+        $skala = function (string $fitur, float|int $nilai) use ($rentang): float {
+            $min = $rentang[$fitur]['min'];
+            $max = $rentang[$fitur]['max'];
 
-        return (self::BOBOT_KLASTER * $klaster) + ((1 - self::BOBOT_KLASTER) * $komposit);
+            if ($max - $min == 0) {
+                return 50.0;
+            }
+
+            return (($nilai - $min) / ($max - $min)) * 100;
+        };
+
+        $hasil = [];
+
+        foreach ($population as $baris) {
+            $indikator = [
+                'nilai_lahan' => $skala('njop', $baris['njop']),
+                'daya_tarik' => $skala('wisata_count', $baris['wisata_count']),
+                'kesiapan_fasilitas' => $skala('fasilitas_count', $baris['fasilitas_count']),
+                'aksesibilitas' => $skala('panjang_jalan', $baris['panjang_jalan'])
+                    * (self::FAKTOR_KONDISI_JALAN[$baris['kondisi_jalan'] ?? 'baik'] ?? 1.0),
+            ];
+
+            $komposit = 0.0;
+            foreach ($indikator as $kode => $nilai) {
+                $komposit += (self::BOBOT_INDIKATOR[$kode] ?? 0) * $nilai;
+            }
+
+            $potensi = $baris['potensi'] ?? null;
+            $skorKlaster = self::SKOR_KLASTER[$potensi] ?? 0.0;
+            $total = $potensi === null
+                ? $komposit
+                : (self::BOBOT_KLASTER * $skorKlaster) + ((1 - self::BOBOT_KLASTER) * $komposit);
+
+            $hasil[] = [
+                'baris' => $baris,
+                'indikator' => $indikator,
+                'skor_komposit' => $komposit,
+                'skor_klaster' => $skorKlaster,
+                'skor_total' => $total,
+            ];
+        }
+
+        return $hasil;
     }
 
     /**
-     * Versi ringkas buildIndikator tanpa label, khusus untuk perhitungan massal.
+     * Peringkat lengkap seluruh kelurahan, siap dipakai halaman peringkat dan pembandingan.
      *
-     * @param  array<string, mixed>  $row
-     * @param  array<int, array<string, mixed>>  $population
-     * @return array<int, array{kode: string, skor: float}>
+     * @param  array<int, array<string, mixed>>|null  $population  Isi bila populasi sudah dimuat sebelumnya.
+     * @return array<int, array<string, mixed>>
      */
-    private function buildIndikatorRingkas(array $row, array $population): array
+    public function rankAll(?array $population = null): array
     {
-        return [
-            ['kode' => 'nilai_lahan', 'skor' => $this->minMaxScore($row['njop'], array_column($population, 'njop'))],
-            ['kode' => 'daya_tarik', 'skor' => $this->minMaxScore($row['wisata_count'], array_column($population, 'wisata_count'))],
-            ['kode' => 'kesiapan_fasilitas', 'skor' => $this->minMaxScore($row['fasilitas_count'], array_column($population, 'fasilitas_count'))],
-            ['kode' => 'aksesibilitas', 'skor' => $this->minMaxScore($row['panjang_jalan'], array_column($population, 'panjang_jalan'))
-                * (self::FAKTOR_KONDISI_JALAN[$row['kondisi_jalan'] ?? 'baik'] ?? 1.0)],
-        ];
+        $population ??= $this->buildPopulation();
+        $dihitung = $this->hitungSkorPopulasi($population);
+
+        // Urutkan menurun berdasarkan skor total, lalu tetapkan peringkat.
+        usort($dihitung, fn (array $a, array $b) => $b['skor_total'] <=> $a['skor_total']);
+
+        $jumlah = count($dihitung);
+        $peringkat = [];
+        $posisi = 0;
+        $skorSebelumnya = null;
+        $posisiSebelumnya = 1;
+
+        foreach ($dihitung as $urutan => $item) {
+            $baris = $item['baris'];
+            $total = $item['skor_total'];
+
+            // Data sudah terurut menurun; skor kembar berbagi peringkat yang sama.
+            $posisi++;
+            if ($skorSebelumnya !== null && abs($skorSebelumnya - $total) <= 0.0001) {
+                $posisiKini = $posisiSebelumnya;
+            } else {
+                $posisiKini = $posisi;
+            }
+            $skorSebelumnya = $total;
+            $posisiSebelumnya = $posisiKini;
+            $posisi = max($posisi, $posisiKini);
+
+            $peringkat[] = [
+                'peringkat' => $posisiKini,
+                'urutan' => $urutan + 1,
+                'id' => $baris['id'],
+                'nama' => $baris['nama'],
+                'slug' => $baris['slug'],
+                'kecamatan' => $baris['kecamatan'],
+                'kecamatan_id' => $baris['kecamatan_id'],
+                'potensi' => $baris['potensi'],
+                'potensi_label' => $baris['potensi']
+                    ? (ClusterResult::potensiOptions()[$baris['potensi']] ?? $baris['potensi'])
+                    : 'Belum di-cluster',
+                'skor_total' => round($total, 1),
+                'skor_komposit' => round($item['skor_komposit'], 1),
+                'grade' => $this->grade($total),
+                'label' => $this->labelKelayakan($total),
+                'warna' => $this->warnaSkor($total),
+                'persentil' => $jumlah > 1
+                    ? (int) round((1 - (($posisiKini - 1) / ($jumlah - 1))) * 100)
+                    : 100,
+                'indikator' => array_map(
+                    fn (float $nilai) => round($nilai, 1),
+                    $item['indikator']
+                ),
+                'njop' => round((float) $baris['njop'], 2),
+                'njop_format' => $this->formatRupiah($baris['njop'] * self::NIR_UNIT_MULTIPLIER).'/m²',
+                'wisata_count' => (int) $baris['wisata_count'],
+                'fasilitas_count' => (int) $baris['fasilitas_count'],
+                'panjang_jalan' => round((float) $baris['panjang_jalan'], 2),
+                'dari' => $jumlah,
+            ];
+        }
+
+        return $peringkat;
     }
 
     /**
@@ -964,6 +1070,7 @@ class InvestmentRecommendationService
                 return [
                     'id' => $row['id'],
                     'nama' => $row['nama'],
+                    'slug' => $row['slug'],
                     'kecamatan' => $row['kecamatan'],
                     'potensi' => $row['potensi'],
                     'potensi_label' => $row['potensi']
